@@ -1,7 +1,5 @@
 #!/bin/sh
 
 find config/* -maxdepth 0 -type f -exec rm \{\} \;
-rm config/bootloaders/isolinux/isolinux.bin
-rm config/bootloaders/isolinux/isolinux.cfg
-rm config/bootloaders/isolinux/ldlinux.c32
+rm live-image-amd64.hybrid.iso.sha256 
 lb clean noauto $*
