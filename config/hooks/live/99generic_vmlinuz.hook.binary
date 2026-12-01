@@ -1,0 +1,4 @@
+#!/bin/sh
+
+mv live/vmlinuz-* live/vmlinuz
+mv live/initrd.img-* live/initrd.img
