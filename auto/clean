@@ -1,5 +1,13 @@
 #!/bin/sh
 
-find config/* -maxdepth 0 -type f -exec rm \{\} \;
-rm live-image-amd64.hybrid.iso.sha256 
+# The stage configurations are to be rebuilt
+# after every cleanup
+rm -f config/binary
+rm -f config/bootstrap
+rm -f config/chroot
+rm -f config/common
+rm -f config/source
+
+rm -f live-image-amd64.hybrid.iso.sha256 
+
 lb clean noauto $*
