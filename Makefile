@@ -11,7 +11,7 @@ $(ISO): config
 	lb build
 
 config:
-	LB_ARCH=amd64 lb config
+	lb config
 
 clean:
 	lb clean
