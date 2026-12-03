@@ -7,10 +7,9 @@ lb config noauto \
 --cache-stages "bootstrap" \
 --binary-images iso-hybrid \
 --distribution "sid" \
---iso-volume "$(date +%Y-%m-%d)" \
 --iso-application "towel" \
 --iso-publisher "Juergen Fiedler - juergen.fiedler@gmail.com" \
---iso-volume "towel-$(date +%m%d%Y)" \
+--iso-volume "towel-$(date +%Y%m%d)" \
 --debian-installer "none" \
 --binary-filesystem "fat32" \
 --apt-recommends "false" \
