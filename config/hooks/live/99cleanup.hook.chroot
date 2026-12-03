@@ -9,7 +9,6 @@ set -e
 UNUSED="info 
     logrotate
     tasksel
-    cpp-10
     raspi-firmware
     firmware-nvidia-gsp
     firmware-nvidia-tesla-gsp
@@ -27,9 +26,6 @@ apt-get autoremove --yes || true
 
 # Removing unused files
 find . -name *~ | xargs rm -f
-
-# We don't really have KDE 
-rm -rf /usr/share/kde4/
 
 rm -rf /usr/share/locale/*
 rm -rf /usr/share/i18n/*
