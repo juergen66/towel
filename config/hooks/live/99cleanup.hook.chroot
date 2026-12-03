@@ -22,8 +22,6 @@ do
 	fi
 done
 
-apt-get autoremove --yes || true
-
 # Removing unused files
 find . -name *~ | xargs rm -f
 
@@ -44,5 +42,5 @@ apt-get --yes --purge autoremove || true
 rm -rf /var/lib/apt/lists
 mkdir -p /var/lib/apt/lists/partial
 
-rm /var/cache/apt/pkgcache.bin
-rm /var/cache/apt/srcpkgcache.bin
+rm -f /var/cache/apt/pkgcache.bin
+rm -f /var/cache/apt/srcpkgcache.bin
