@@ -1,8 +1,5 @@
 #!/bin/sh
 
-# (copied from:)
-# /usr/share/live-helper/hooks/mini - hook list for live-helper(7)
-
 set -e
 
 # Removing unused packages
@@ -23,7 +20,7 @@ do
 done
 
 # Removing unused files
-find . -name *~ | xargs rm -f
+find / -name "*~" | xargs rm -f
 
 rm -rf /usr/share/locale/*
 rm -rf /usr/share/i18n/*
