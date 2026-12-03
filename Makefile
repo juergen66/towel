@@ -1,4 +1,4 @@
-.PHONY: default clean distclean prepare config uefi-test legacy-testi local clone
+.PHONY: default clean distclean prepare config uefi-test legacy-test local clone
 
 ISO := live-image-amd64.hybrid.iso
 
@@ -29,6 +29,6 @@ local:
 	mkdir -p local
 	git -C local clone https://salsa.debian.org/live-team/live-build.git
 
-# This is lterally just a reminder to myself how to clone the repository
+# This is literally just a reminder to myself how to clone the repository
 clone:
 	git clone git@github.com:juergen66/towel.git
