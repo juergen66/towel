@@ -1,5 +1,0 @@
-#!/bin/sh
-
-ln -fs /root/ /home/root
-echo root:root | /usr/sbin/chpasswd
-
