@@ -59,7 +59,6 @@ packit
 ssldump
 smb-nat
 snmp
-tcpdump
 tcpreen
 tcpreplay
 tcptraceroute

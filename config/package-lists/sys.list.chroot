@@ -1,8 +1,3 @@
-# Live System
-live-boot
-live-config
-live-tools
-
 # Basics
 apt-utils
 bash
@@ -12,7 +7,6 @@ console-common
 coreutils
 cryptsetup-bin
 eject
-fdisk
 kbd
 locales
 man-db
