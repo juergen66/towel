@@ -1,4 +1,4 @@
-.PHONY: default clean distclean prepare config uefi-test legacy-test local clone
+.PHONY: default clean distclean config uefi-test legacy-test local clone
 
 ISO := live-image-amd64.hybrid.iso
 STAMP := config/common
@@ -15,7 +15,7 @@ $(ISO): $(STAMP) $(CONFIG_TREE)
 	lb clean noauto
 	lb build
 
-$(STAMP): auto/config Makefile
+$(STAMP): auto/config
 	lb config
 
 config: $(STAMP)
