@@ -1,8 +1,9 @@
 #!/bin/bash
 
-set -Eeuo pipefail
+set -uo pipefail
 
 VERB=1
+mount=""
 
 info() {
   if [[ "${VERB}" -gt 0 ]]
@@ -12,7 +13,7 @@ info() {
 }
 
 critical() {
-  echo "CRITICAL: $*"
+  echo "CRITICAL: $*" >&2
   exit 1
 }
 
@@ -54,25 +55,36 @@ EOT
 sanity () {
   info Sanity check...
   [[ -d "$1" ]] || critical "Source directory $1 doesn't exist!"
+
   [[ -b "$2" ]] || critical "Destination $2 is not a block device!"
+
+  local type
+  type=$(lsblk -ndo TYPE -- "$2") || critical "Unable to get $2 details!"
+  if [[ $type != disk && $type != loop ]]; then
+    critical "$2 is not a disk or loop device!"
+  fi
+
+  local mounts
+  mounts=$(lsblk -no MOUNTPOINTS -- "$2") || critical "Unable to get $2 details!"
+  [[ -z ${mounts//[[:space:]]/} ]] || critical "At least one partition on $2 is in use!"
 }
 
 # $1: drive to work on
 partition() {
   info Nuking old MBR on "$1"...
-  dd if=/dev/zero of="$1" bs=1M count=4
+  dd if=/dev/zero of="$1" bs=1M count=4 || critical "Unable to erase the MBR on $1!"
   info Partitioning "$1"...
-  parted -s "$1" mktable msdos || return 2
-  parted -s "$1" mkpart primary fat32 0% 100% || return 3
-  parted -s "$1" set 1 boot on || return 4
-  sync
+  parted -s "$1" mktable msdos || critical "Failed to make a partition table on $1!"
+  parted -s "$1" mkpart primary fat32 0% 100% || critical "Failed to create a FAT32 partition on $1!"
+  parted -s "$1" set 1 boot on || critical "Faled to make $1 partition 1 bootable!"
+  sync || critical "Unable to sync $1!"
 }
 
 # $1: partition to work on
 format() {
   info Formatting "$1"...
-  mkfs.vfat "$1" || return 5
-  sync
+  mkfs.vfat "$1" || critical "Failed formatting $1!"
+  sync || critical "Unable to sync $1!"
 }
 
 # $1: source directory
@@ -84,15 +96,25 @@ copy() {
   then
     rsync_opts="--info=progress2"
   fi
-  rsync --recursive "${rsync_opts}" --exclude="live/" "$1" "$2" || return 6
-  rsync --recursive --delete "${rsync_opts}" "$1/live/" "$2/live/" || return 7
+  rsync --recursive "${rsync_opts}" --exclude="live/" "$1" "$2" || critical "Failed copying system!"
+  rsync --recursive --delete "${rsync_opts}" "$1/live/" "$2/live/" || critical "Failed copying live/!"
 }
-
 # $1 destination drive
 # $2 destination directory
 grub() {
+echo before
+read
+  # The x86_64-efi is not installed. Everything we need comes from the EFI directory
+  # which is copied from the source hierarchy without needing an installation.
   info Installing GRUB on "$1"...
-  grub-install --target=i386-pc --root-directory="$2" "$1" || return 8
+  grub-install --target=i386-pc --boot-directory="$2/boot" "$1" || critical "GRUB installation failed!"
+echo after
+read
+}
+
+cleanup() {
+  mountpoint -q "${mount}" && umount "${mount}"
+  rmdir  "${mount}"
 }
 
 dest=
@@ -133,14 +155,20 @@ done
 
 shift $(( OPTIND - 1 ))
 
-dest=${1:-}
-if [[ -z "${dest}" ]]
+if [[ -z "${1:-}" ]]
 then
   >&2 echo "No destination specified!"
   >&2 usage
   exit 1
 fi
-part="${dest}"1
+dest=$(realpath "${1}")
+
+if [[ $dest == *[0-9] ]]
+then
+  part="${dest}"p1
+else
+  part="${dest}"1
+fi
 
 src=$(echo "${src}"/ | sed 's|//|/|g')
 
@@ -176,9 +204,6 @@ else
   echo "  GRUB will not be installed."
 fi
 
-cat <<EOT
-
-EOT
 [[ ${confirm} -eq 0 ]] ||  sure || exit 0
 
 if [[ "${VERB}" -gt 1 ]]
@@ -186,31 +211,32 @@ then
   set -x
 fi
 
-mount=$(mktemp -d /tmp/live-usb.XXXXX)/
+mount=$(mktemp -d /tmp/live-usb.XXXXX) || critical "Unable to create temp dir!"
+
+trap cleanup EXIT
 
 if [[ "${want_partition}" == 1 ]]
 then
-	partition "${dest}" || exit $?
+	partition "${dest}"
 fi
 
 if [[ "${want_format}" == 1 ]]
 then
-	format "${part}" || exit $?
+	info Waiting for "${part}..."
+	udevadm wait --settle --timeout=15 "${part}" || critical "${part} is not ready!"
+	format "${part}"
 fi
 
-mount "${part}" "${mount}" || exit 1
+mount "${part}" "${mount}" || critical "Unable to mount ${part} on ${mount}"
 
-copy "${src}" "${mount}" || exit $?
+copy "${src}" "${mount}"
 
 if [[ "${want_grub}" == 1 ]]
 then
-  grub "${dest}" "${mount}" || exit $? 
+  grub "${dest}" "${mount}"
 fi
 
-info Cleaning up...
-umount "${mount}" || exit 1
-rmdir  "${mount}" || exit 1
-
+umount "${mount}" || critical "Unable to unmount ${mount}!"
 info Done.
 
 # vim:filetype=sh
