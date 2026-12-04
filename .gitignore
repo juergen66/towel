@@ -11,6 +11,7 @@
 /config/chroot
 /config/common
 /config/source
+/tmp/
 /binary.modified_timestamps
 /chroot.files
 /chroot.packages.install
