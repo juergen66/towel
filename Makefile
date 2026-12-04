@@ -1,17 +1,24 @@
 .PHONY: default clean distclean prepare config uefi-test legacy-test local clone
 
 ISO := live-image-amd64.hybrid.iso
+STAMP := config/common
+CONFIG_TREE := $(shell find config/)
+
+.DELETE_ON_ERROR:
 
 default: $(ISO).sha256
 
 $(ISO).sha256: $(ISO)
 	sha256sum $(ISO) > $(ISO).sha256
 
-$(ISO): config
+$(ISO): $(STAMP) $(CONFIG_TREE)
+	lb clean noauto
 	lb build
 
-config:
+$(STAMP): auto/config Makefile
 	lb config
+
+config: $(STAMP)
 
 clean:
 	lb clean
@@ -20,10 +27,10 @@ distclean:
 	lb clean --purge
 	
 uefi-test:
-	qemu-system-x86_64 -m 1024 -cdrom live-image-amd64.hybrid.iso -bios /usr/share/qemu/OVMF.fd 
+	qemu-system-x86_64 -m 1024 -cdrom $(ISO) -bios /usr/share/qemu/OVMF.fd 
 
 legacy-test:
-	qemu-system-x86_64 -m 1024 -cdrom live-image-amd64.hybrid.iso -bios /usr/share/seabios/bios.bin
+	qemu-system-x86_64 -m 1024 -cdrom $(ISO) -bios /usr/share/seabios/bios.bin
 
 local:
 	mkdir -p local
