@@ -102,14 +102,10 @@ copy() {
 # $1 destination drive
 # $2 destination directory
 grub() {
-echo before
-read
   # The x86_64-efi is not installed. Everything we need comes from the EFI directory
   # which is copied from the source hierarchy without needing an installation.
   info Installing GRUB on "$1"...
   grub-install --target=i386-pc --boot-directory="$2/boot" "$1" || critical "GRUB installation failed!"
-echo after
-read
 }
 
 cleanup() {
