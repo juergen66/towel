@@ -19,13 +19,13 @@ critical() {
 
 # From https://stackoverflow.com/questions/3231804/in-bash-how-to-add-are-you-sure-y-n-to-any-command-or-alias
 sure() {
-read -r -p "Are you sure? [y/N] " response
-if [[ "${response}" =~ ^([yY][eE][sS]|[yY])$ ]]
-then
-  return 0
-else
-  return 1
-fi
+  read -r -p "Are you sure? [y/N] " response
+  if [[ "${response}" =~ ^([yY][eE][sS]|[yY])$ ]]
+  then
+    return 0
+  else
+    return 1
+  fi
 }
 
 usage() {
@@ -60,7 +60,8 @@ sanity () {
 
   local type
   type=$(lsblk -ndo TYPE -- "$2") || critical "Unable to get $2 details!"
-  if [[ $type != disk && $type != loop ]]; then
+  if [[ $type != disk && $type != loop ]]
+  then
     critical "$2 is not a disk or loop device!"
   fi
 
@@ -76,7 +77,7 @@ partition() {
   info Partitioning "$1"...
   parted -s "$1" mktable msdos || critical "Failed to make a partition table on $1!"
   parted -s "$1" mkpart primary fat32 0% 100% || critical "Failed to create a FAT32 partition on $1!"
-  parted -s "$1" set 1 boot on || critical "Faled to make $1 partition 1 bootable!"
+  parted -s "$1" set 1 boot on || critical "Failed to make $1 partition 1 bootable!"
   sync || critical "Unable to sync $1!"
 }
 
@@ -129,7 +130,7 @@ do
     s ) src=${OPTARG}
       ;;
     p ) want_partition=1
-	want_format=1
+        want_format=1
         want_grub=1
       ;;
     f ) want_format=1
@@ -170,7 +171,7 @@ src=$(echo "${src}"/ | sed 's|//|/|g')
 
 sanity "${src}" "${dest}"
 
-cat <<EOT  
+cat <<EOT
 
    ***SUMMARY ***
 
@@ -203,7 +204,7 @@ fi
 [[ ${confirm} -eq 0 ]] ||  sure || exit 0
 
 if [[ "${VERB}" -gt 1 ]]
-then 
+then
   set -x
 fi
 
@@ -213,14 +214,14 @@ trap cleanup EXIT
 
 if [[ "${want_partition}" == 1 ]]
 then
-	partition "${dest}"
+  partition "${dest}"
 fi
 
 if [[ "${want_format}" == 1 ]]
 then
-	info Waiting for "${part}..."
-	udevadm wait --settle --timeout=15 "${part}" || critical "${part} is not ready!"
-	format "${part}"
+  info Waiting for "${part}..."
+  udevadm wait --settle --timeout=15 "${part}" || critical "${part} is not ready!"
+  format "${part}"
 fi
 
 mount "${part}" "${mount}" || critical "Unable to mount ${part} on ${mount}"
