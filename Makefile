@@ -1,4 +1,4 @@
-.PHONY: default clean distclean config uefi-test legacy-test local clone
+.PHONY: default clean distclean config check uefi-test legacy-test local clone
 
 ISO := live-image-amd64.hybrid.iso
 STAMP := config/common
@@ -25,9 +25,12 @@ clean:
 
 distclean:
 	lb clean --purge
-	
+
+check:
+	shellcheck config/hooks/live/* config/includes.chroot/usr/local/bin/*
+
 uefi-test:
-	qemu-system-x86_64 -m 1024 -cdrom $(ISO) -bios /usr/share/qemu/OVMF.fd 
+	qemu-system-x86_64 -m 1024 -cdrom $(ISO) -bios /usr/share/qemu/OVMF.fd
 
 legacy-test:
 	qemu-system-x86_64 -m 1024 -cdrom $(ISO) -bios /usr/share/seabios/bios.bin
