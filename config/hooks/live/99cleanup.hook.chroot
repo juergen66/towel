@@ -20,7 +20,7 @@ do
 done
 
 # Removing unused files
-find / -name "*~" | xargs rm -f
+find / -name "*~" -print0 | xargs -0 rm -f
 
 rm -rf /usr/share/locale/*
 rm -rf /usr/share/i18n/*
@@ -28,10 +28,7 @@ rm -rf /usr/share/info/*
 rm -rf /var/cache/man/*
 
 # Truncating logs
-for FILE in $(find /var/log/ -type f)
-do
-	cat < /dev/null > $FILE
-done
+find /var/log/ -type f --exec truncate --size 0 {} \;
 
 apt-get --yes --purge autoremove || true
 
