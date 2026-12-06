@@ -1,2 +1,4 @@
+# I am using this to limit what I am backing up with 
+# a simple rsync based backup system.
 - cache/
 - chroot/
