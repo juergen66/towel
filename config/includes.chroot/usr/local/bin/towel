@@ -6,13 +6,9 @@
 ln -sf /run/resolvconf/resolv.conf /etc/resolv.conf
 
 # copy files from the /include/ directory on live medium
-if cd /run/live/medium/include/
+if [[ -d /run/live/medium/include/ ]]
 then
-    DIRS=$(ls)
-    for i in ${DIRS}
-    do
-        rsync -av "${i}"/ /"${i}"/
-    done
+    rsync -av /run/live/medium/include/ /
 fi
 
 # AUTOEXEC.BAT in the root of the live medium (if any):
