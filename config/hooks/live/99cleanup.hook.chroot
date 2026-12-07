@@ -28,7 +28,7 @@ rm -rf /usr/share/info/*
 rm -rf /var/cache/man/*
 
 # Truncating logs
-find /var/log/ -type f --exec truncate --size 0 {} \;
+find /var/log/ -type f -exec truncate --size 0 {} \;
 
 apt-get --yes --purge autoremove || true
 
