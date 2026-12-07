@@ -11,7 +11,7 @@ default: $(ISO).sha256
 $(ISO).sha256: $(ISO)
 	sha256sum $(ISO) > $(ISO).sha256
 
-$(ISO): $(STAMP) $(CONFIG_TREE)
+$(ISO): $(STAMP) $(CONFIG_TREE) check
 	lb clean noauto
 	lb build
 
