@@ -20,7 +20,7 @@ do
 done
 
 # Removing unused files
-find / -name "*~" -print0 | xargs -0 rm -f
+find / -name "*~" -type f -xdev -delete
 
 rm -rf /usr/share/locale/*
 rm -rf /usr/share/i18n/*
