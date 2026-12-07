@@ -84,7 +84,7 @@ partition() {
 # $1: partition to work on
 format() {
   info Formatting "$1"...
-  mkfs.vfat "$1" || critical "Failed formatting $1!"
+  mkfs.vfat -F 32 -n LIVE "$1" || critical "Failed formatting $1!"
   sync || critical "Unable to sync $1!"
 }
 
@@ -150,6 +150,11 @@ do
   esac
 done
 
+if [[ "${VERB}" -gt 1 ]]
+then
+  set -x
+fi
+
 shift $(( OPTIND - 1 ))
 
 if [[ -z "${1:-}" ]]
@@ -202,11 +207,6 @@ else
 fi
 
 [[ ${confirm} -eq 0 ]] ||  sure || exit 0
-
-if [[ "${VERB}" -gt 1 ]]
-then
-  set -x
-fi
 
 mount=$(mktemp -d /tmp/live-usb.XXXXX) || critical "Unable to create temp dir!"
 
