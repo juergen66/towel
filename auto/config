@@ -4,7 +4,7 @@ lb config noauto \
 --architecture "amd64" \
 --clean \
 --debug \
---debian-installer false \
+--debian-installer none \
 --binary-images iso-hybrid \
 --distribution "sid" \
 --iso-application "towel" \
