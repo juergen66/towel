@@ -27,7 +27,7 @@ distclean:
 	lb clean --purge
 
 check:
-	shellcheck config/hooks/live/* config/includes.chroot/usr/local/bin/*
+	shellcheck auto/* config/hooks/live/* config/includes.chroot/root/bin/* config/includes.chroot/usr/local/bin/*
 
 uefi-test:
 	qemu-system-x86_64 -m 1024 -cdrom $(ISO) -bios /usr/share/qemu/OVMF.fd
