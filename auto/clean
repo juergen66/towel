@@ -8,6 +8,6 @@ rm -f config/chroot
 rm -f config/common
 rm -f config/source
 
-rm -f live-image-amd64.hybrid.iso.sha256 
+rm -f live-image-amd64.hybrid.iso.sha256
 
 lb clean noauto $*
