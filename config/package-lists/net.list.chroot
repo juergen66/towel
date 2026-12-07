@@ -21,7 +21,7 @@ tor
 torsocks
 tsocks
 wireguard
-wireguard-tools 
+wireguard-tools
 
 # Packet Capture
 netsed

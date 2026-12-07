@@ -3,7 +3,7 @@
 set -e
 
 # Removing unused packages
-UNUSED="info 
+UNUSED="info
     logrotate
     tasksel
     raspi-firmware
