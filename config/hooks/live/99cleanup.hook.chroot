@@ -17,9 +17,6 @@ do
 	fi
 done
 
-# Removing unused files
-find / -xdev -name "*~" -type f -not -path /live-build/config/ -delete
-
 # Truncating logs
 find /var/log/ -type f -exec truncate --size 0 {} \;
 
