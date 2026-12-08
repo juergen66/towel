@@ -43,6 +43,7 @@ Options:
     -p           Partition the target drive
                    Implies -f and -g
     -q           Quiet: Print only summary and errors
+                   Redirects stdout to ./live-usb.log
     -d           Debug: Print large amounts of information
     -Y           Do not ask for confirmation
     -h           Print this text and exit
@@ -92,13 +93,13 @@ format() {
 # $2: destination directory
 copy() {
   info Copying system from "$1" to "$2"...
-  rsync_opts=(--recursive --times --modify-window=1)
+  local rsync_opts=(--recursive --times --modify-window=1)
   if [[ ${VERB} -gt 0 ]]
   then
-	  rsync_opts+=(--info=progress2)
+    rsync_opts+=(--info=progress2)
   fi
-  rsync --recursive "${rsync_opts[@]}" --exclude="live/" "$1" "$2" || critical "Failed copying system!"
-  rsync --recursive --delete "${rsync_opts[@]}" "$1/live/" "$2/live/" || critical "Failed copying live/!"
+  rsync "${rsync_opts[@]}" --exclude="live/" "${1}" "${2}" || critical "Failed copying system!"
+  rsync --delete "${rsync_opts[@]}" "${1}live/" "${2}/live/" || critical "Failed copying live/!"
 }
 
 # $1 destination drive
@@ -164,7 +165,7 @@ then
   >&2 usage
   exit 1
 fi
-dest=$(realpath "${1}") || critical "Destination path does not exist!"
+dest=$(realpath "${1}") || critical "Invalid destination path!"
 
 if [[ $dest == *[0-9] ]]
 then
@@ -173,7 +174,7 @@ else
   part="${dest}"1
 fi
 
-src=$(realpath "${src}")/ || critical "Source path does not exist!"
+src=$(realpath "${src}")/ || critical "Invalid source path!"
 
 sanity "${src}" "${dest}"
 
