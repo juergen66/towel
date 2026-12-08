@@ -29,11 +29,17 @@ distclean:
 check:
 	shellcheck auto/* config/hooks/live/* config/includes.chroot/root/bin/* config/includes.chroot/usr/local/bin/*
 
-uefi-test:
-	qemu-system-x86_64 -m 1024 -cdrom $(ISO) -bios /usr/share/qemu/OVMF.fd
+uefi-cd-test:
+	qemu-system-x86_64 -enable-kvm -m 2048 -cdrom $(ISO) -bios /usr/share/qemu/OVMF.fd
 
-legacy-test:
-	qemu-system-x86_64 -m 1024 -cdrom $(ISO) -bios /usr/share/seabios/bios.bin
+legacy-cd-test:
+	qemu-system-x86_64 -enable-kvm -m 2048 -cdrom $(ISO) -bios /usr/share/seabios/bios.bin
+
+uefi-usb-test:
+	qemu-system-x86_64 -enable-kvm -m 2048  -drive readonly=on,if=none,id=usbstick,format=raw,file=$(ISO) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on -bios /usr/share/qemu/OVMF.fd
+
+legacy-usb-test:
+	qemu-system-x86_64 -enable-kvm -m 2048  -drive readonly=on,if=none,id=usbstick,format=raw,file=$(ISO) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on -bios /usr/share/seabios/bios.bin
 
 local:
 	mkdir -p local
