@@ -20,7 +20,7 @@ vlock
 
 # Boot
 efibootmgr
-grub-pc
+grub-pc-bin
 grub-efi-amd64-signed
 shim-signed
 
