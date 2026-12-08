@@ -1,7 +1,5 @@
 #!/bin/sh
 
-set -e
-
 # Removing unused packages
 UNUSED="info
     logrotate
@@ -15,26 +13,14 @@ for PACKAGE in $UNUSED
 do
 	if ! apt-get --purge --yes remove "${PACKAGE}"
 	then
-		echo "WARNING: ${PACKAGE} isn't installed"
+		echo "WARNING: removal of ${PACKAGE} failed."
 	fi
 done
 
 # Removing unused files
-find / -name "*~" -type f -xdev -delete
-
-rm -rf /usr/share/locale/*
-rm -rf /usr/share/i18n/*
-rm -rf /usr/share/info/*
-rm -rf /var/cache/man/*
+find / -xdev -name "*~" -type f -not -path /live-build/config/ -delete
 
 # Truncating logs
 find /var/log/ -type f -exec truncate --size 0 {} \;
 
 apt-get --yes --purge autoremove || true
-
-# Cleaning apt
-rm -rf /var/lib/apt/lists
-mkdir -p /var/lib/apt/lists/partial
-
-rm -f /var/cache/apt/pkgcache.bin
-rm -f /var/cache/apt/srcpkgcache.bin
