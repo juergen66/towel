@@ -89,7 +89,7 @@ format() {
   sync || critical "Unable to sync $1!"
 }
 
-# $1: source directory
+# $1: source directory, with trailing slash
 # $2: destination directory
 copy() {
   info Copying system from "$1" to "$2"...
