@@ -38,7 +38,7 @@ Options:
     -s SOURCE    Copy system from SOURCE directory
                    Defaults to /run/live/medium/
     -g           Install the GRUB boot loader
-    -f           Format the target partition
+    -f           Format partition 1 on the target drive
                    Implies -g
     -p           Partition the target drive
                    Implies -f and -g
@@ -92,14 +92,15 @@ format() {
 # $2: destination directory
 copy() {
   info Copying system from "$1" to "$2"...
-  rsync_opts=""
+  rsync_opts=(--recursive --times --modify-window=1)
   if [[ ${VERB} -gt 0 ]]
   then
-    rsync_opts="--info=progress2"
+	  rsync_opts+=(--info=progress2)
   fi
-  rsync --recursive "${rsync_opts}" --exclude="live/" "$1" "$2" || critical "Failed copying system!"
-  rsync --recursive --delete "${rsync_opts}" "$1/live/" "$2/live/" || critical "Failed copying live/!"
+  rsync --recursive "${rsync_opts[@]}" --exclude="live/" "$1" "$2" || critical "Failed copying system!"
+  rsync --recursive --delete "${rsync_opts[@]}" "$1/live/" "$2/live/" || critical "Failed copying live/!"
 }
+
 # $1 destination drive
 # $2 destination directory
 grub() {
@@ -111,7 +112,7 @@ grub() {
 
 cleanup() {
   mountpoint -q "${mount}" && umount "${mount}"
-  rmdir  "${mount}"
+  rmdir "${mount}"
 }
 
 dest=
@@ -172,52 +173,57 @@ else
   part="${dest}"1
 fi
 
-src=$(echo "${src}"/ | sed 's|//|/|g')
+src=$(realpath "${src}")
 
 sanity "${src}" "${dest}"
 
 cat <<EOT
 
-   ***SUMMARY ***
+   *** SUMMARY ***
 
 Source:        ${src}
 Destination:   ${dest}
 
 EOT
 
-if [[ "${want_partition}" == 1 ]]
+if [[ "${want_partition}" -eq 1 ]]
 then
   echo "  ${dest} will be partitioned."
 else
   echo "  ${dest} will not be partitioned."
 fi
 
-if [[ "${want_format}" == 1 ]]
+if [[ "${want_format}" -eq 1 ]]
 then
   echo "  ${part} will be formatted."
 else
   echo "  ${part} will not be formatted."
 fi
 
-if [[ "${want_grub}" == 1 ]]
+if [[ "${want_grub}" -eq 1 ]]
 then
   echo "  GRUB will be installed on ${dest}."
 else
   echo "  GRUB will not be installed."
 fi
 
-[[ ${confirm} -eq 0 ]] ||  sure || exit 0
+[[ ${confirm} -eq 0 ]] || sure || exit 0
+
+if [[ ${VERB} -eq 0 ]]
+then
+  exec >> ./live-usb.log
+fi
 
 mount=$(mktemp -d /tmp/live-usb.XXXXX) || critical "Unable to create temp dir!"
 
 trap cleanup EXIT
 
-if [[ "${want_partition}" == 1 ]]
+if [[ "${want_partition}" -eq 1 ]]
 then
   partition "${dest}"
 fi
 
-if [[ "${want_format}" == 1 ]]
+if [[ "${want_format}" -eq 1 ]]
 then
   info Waiting for "${part}..."
   udevadm wait --settle --timeout=15 "${part}" || critical "${part} is not ready!"
@@ -228,7 +234,7 @@ mount "${part}" "${mount}" || critical "Unable to mount ${part} on ${mount}"
 
 copy "${src}" "${mount}"
 
-if [[ "${want_grub}" == 1 ]]
+if [[ "${want_grub}" -eq 1 ]]
 then
   grub "${dest}" "${mount}"
 fi
