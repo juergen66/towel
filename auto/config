@@ -2,6 +2,7 @@
 
 lb config noauto \
 --architecture "amd64" \
+--checksums none \
 --clean \
 --debug \
 --debian-installer none \
