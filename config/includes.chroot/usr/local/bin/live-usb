@@ -173,7 +173,7 @@ else
   part="${dest}"1
 fi
 
-src=$(realpath "${src}")
+src=$(realpath "${src}")/
 
 sanity "${src}" "${dest}"
 
