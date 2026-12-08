@@ -1,14 +1,16 @@
-Towel Live
+# Towel Live
 
-A Debian (Sid) based live CD for system cleanup and other
-maintenance tasks.
+## Summary
+A Debian (Sid) based live CD
 
-The goal of the project is to be able to create a live ISO image
-with minimal prerequisites: All you should need is live-build.
-There is also a simple Makefile provided, which needs a standard
-(Gnu compatible) make program, but that is completely optional.
+## Recommended steps to create an ISO
+```
+git clone git@github.com:juergen66/towel.git
+cd towel
+make local
+sudo make
+```
 
-To build an ISO image, just issue the commands
-  'lb clean --purge && lb config && lb build'
-in the root directory of the project, or just type 'make', if
-you have make installed.
+## License
+The contents of this repository are covered by the MIT license. 
+Note, however, that any live images created using these scripts are still subject to the licenses of the component packages. 
