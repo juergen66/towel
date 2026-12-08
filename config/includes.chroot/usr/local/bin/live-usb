@@ -164,7 +164,7 @@ then
   >&2 usage
   exit 1
 fi
-dest=$(realpath "${1}")
+dest=$(realpath "${1}") || critical "Destination path does not exist!"
 
 if [[ $dest == *[0-9] ]]
 then
@@ -173,7 +173,7 @@ else
   part="${dest}"1
 fi
 
-src=$(realpath "${src}")/
+src=$(realpath "${src}")/ || critical "Source path does not exist!"
 
 sanity "${src}" "${dest}"
 
