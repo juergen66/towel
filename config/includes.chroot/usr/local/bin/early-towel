@@ -1,0 +1,14 @@
+#!/bin/bash
+# Miscellaneous tweaks to the live system
+# Intended to be started as a oneshot systemd service
+# early in the boot process
+
+# We need resolvconf for wg-quick, but it relocates resolv.conf
+ln -sf /run/resolvconf/resolv.conf /etc/resolv.conf
+
+# copy files from the /include/ directory on live medium
+if [[ -d /run/live/medium/include/ ]]
+then
+    rsync -v --recursive /run/live/medium/include/ /
+fi
+

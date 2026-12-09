@@ -1,0 +1,12 @@
+[Unit]
+Description=Set up the live system
+After=systemd-user-sessions.service
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/late-towel
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

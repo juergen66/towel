@@ -1,11 +1,11 @@
 [Unit]
 Description=Set up the live system
-After=multi-user.target
-Wants=multi-user.target
+After=local-fs.target
+Before=sysinit.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/towel
+ExecStart=/usr/local/bin/early-towel
 RemainAfterExit=yes
 
 [Install]

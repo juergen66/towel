@@ -10,5 +10,6 @@ systemctl disable tor
 systemctl disable udhcpd
 systemctl disable NetworkManager-wait-online
 
-systemctl enable towel
+systemctl enable early-towel
+systemctl enable late-towel
 
