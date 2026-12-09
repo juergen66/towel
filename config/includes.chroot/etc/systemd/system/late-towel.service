@@ -1,5 +1,5 @@
 [Unit]
-Description=Set up the live system
+Description=Set up the live system (late phase)
 After=systemd-user-sessions.service
 Before=multi-user.target
 

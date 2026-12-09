@@ -1,7 +1,7 @@
 [Unit]
-Description=Set up the live system
+Description=Set up the live system (early phase)
 After=local-fs.target
-Before=sysinit.target
+Before=late-towel.service
 
 [Service]
 Type=oneshot
@@ -9,4 +9,4 @@ ExecStart=/usr/local/bin/early-towel
 RemainAfterExit=yes
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=late-towel.service
