@@ -5,7 +5,7 @@ A Debian (Sid) based live CD
 
 ## Recommended steps to create an ISO
 ```
-git clone git@github.com:juergen66/towel.git
+git clone https://github.com/juergen66/towel.git
 cd towel
 make local
 sudo make
