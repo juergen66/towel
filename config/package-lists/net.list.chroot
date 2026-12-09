@@ -1,6 +1,5 @@
 # General
 bridge-utils
-ifupdown
 net-tools
 iproute2
 macchanger
