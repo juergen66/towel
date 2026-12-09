@@ -1,4 +1,4 @@
-.PHONY: default clean distclean config check uefi-test legacy-test local clone
+.PHONY: default clean distclean config local check uefi-cd-test legacy-cd-test uefi-usb-test legacy-usb-test
 
 ISO := live-image-amd64.hybrid.iso
 STAMP := config/common
@@ -20,6 +20,10 @@ $(STAMP): auto/config
 
 config: $(STAMP)
 
+local:
+	mkdir -p local
+	git -C local clone https://salsa.debian.org/live-team/live-build.git
+
 clean:
 	lb clean
 
@@ -40,11 +44,3 @@ uefi-usb-test:
 
 legacy-usb-test:
 	qemu-system-x86_64 -enable-kvm -m 2048  -drive readonly=on,if=none,id=usbstick,format=raw,file=$(ISO) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on -bios /usr/share/seabios/bios.bin
-
-local:
-	mkdir -p local
-	git -C local clone https://salsa.debian.org/live-team/live-build.git
-
-# This is literally just a reminder to myself how to clone the repository
-clone:
-	git clone git@github.com:juergen66/towel.git
