@@ -178,12 +178,16 @@ src=$(realpath "${src}")/ || critical "Invalid source path!"
 
 sanity "${src}" "${dest}"
 
+node="${1#/dev/}"
+size=$(lsblk "${1}" -n -d -o SIZE)
+model=$(cat "/sys/class/block/${node}/device/model")
+
 cat <<EOT
 
    *** SUMMARY ***
 
 Source:        ${src}
-Destination:   ${dest}
+Destination:   ${dest} (${model}, ${size})
 
 EOT
 
