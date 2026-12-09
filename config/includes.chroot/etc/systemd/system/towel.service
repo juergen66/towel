@@ -1,5 +1,7 @@
 [Unit]
 Description=Set up the live system
+After=multi-user.target
+Wants=multi-user.target
 
 [Service]
 Type=oneshot
