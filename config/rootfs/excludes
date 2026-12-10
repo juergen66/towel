@@ -1,3 +1,5 @@
+# This is relative to the root of the chroot.
+# Files listed here are not added to the squashfs.
 initrd.img
 vmlinuz
 boot/*
