@@ -1,3 +1,2 @@
-run-parts /root/.xinit.d/
-run-parts /root/xinit.d/
+run-parts /root/.xinitrc.d/
 exec icewm-session
