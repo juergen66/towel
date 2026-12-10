@@ -7,6 +7,7 @@ UNUSED="info
     raspi-firmware
     firmware-nvidia-gsp
     firmware-nvidia-tesla-gsp
+    firmware-qcom-dsp
 "
 
 for PACKAGE in $UNUSED
