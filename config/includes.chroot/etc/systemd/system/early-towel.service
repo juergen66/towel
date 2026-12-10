@@ -1,12 +1,15 @@
 [Unit]
 Description=Set up the live system (early phase)
+DefaultDependencies=no
 After=local-fs.target
-Before=late-towel.service
+Before=sysinit.target
+RequiresMountsFor=/run/live/medium/
 
 [Service]
 Type=oneshot
 ExecStart=/usr/local/bin/early-towel
 RemainAfterExit=yes
+TimeoutStartSec=60
 
 [Install]
-WantedBy=late-towel.service
+WantedBy=sysinit.target

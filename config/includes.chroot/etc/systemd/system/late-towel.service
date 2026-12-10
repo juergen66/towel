@@ -1,12 +1,13 @@
 [Unit]
 Description=Set up the live system (late phase)
-After=systemd-user-sessions.service
-Before=multi-user.target
+After=network.target
+Before=systemd-user-sessions.service
 
 [Service]
 Type=oneshot
 ExecStart=/usr/local/bin/late-towel
 RemainAfterExit=yes
+TimeoutStartSec=60
 
 [Install]
 WantedBy=multi-user.target
