@@ -10,7 +10,6 @@ lb config noauto \
 --distribution "sid" \
 --iso-application "towel" \
 --iso-publisher "Juergen Fiedler - juergen.fiedler@gmail.com" \
---iso-volume "towel-$(date +%Y%m%d)" \
 --apt-recommends "false" \
 --apt-indices "false" \
 --archive-areas "main non-free-firmware" \
