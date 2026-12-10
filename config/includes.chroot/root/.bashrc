@@ -1,4 +1,5 @@
-# ~/.bashrc: executed by bash(1) for non-login shells.
+# If not running interactively, don't do anything
+[ -z "${PS1-}" ] && return
 
 PATH="/root/bin/:${PATH}"
 export PATH
