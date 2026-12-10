@@ -4,10 +4,10 @@
 # late in the boot process
 
 # AUTOEXEC.BAT in the root of the live medium (if any):
-cd /
+cd / || exit
 for script in /run/live/medium/[Aa][Uu][Tt][Oo][Ee][Xx][Ee][Cc].[Bb][Aa][Tt]
 do
-    if [[ -f $script ]]
+    if [[ -f "${script}" ]]
     then
         bash "${script}"
     fi
