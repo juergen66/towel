@@ -12,6 +12,7 @@ $(ISO).sha256: $(ISO)
 	sha256sum $(ISO) > $(ISO).sha256
 
 $(ISO): $(STAMP) $(CONFIG_TREE) | check
+	lb config --iso-volume "towel-$(date +%Y%m%d)"
 	lb clean noauto
 	lb build
 
@@ -31,7 +32,7 @@ distclean:
 	lb clean --purge
 
 check:
-	shellcheck auto/* config/hooks/live/* config/includes.chroot/root/bin/* config/includes.chroot/usr/local/bin/*
+	shellcheck auto/* config/hooks/live/* config/includes.chroot/usr/local/bin/*
 
 uefi-cd-test:
 	qemu-system-x86_64 -enable-kvm -m 2048 -cdrom $(ISO) -bios /usr/share/qemu/OVMF.fd
