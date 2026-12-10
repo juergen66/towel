@@ -22,7 +22,7 @@ config: $(STAMP)
 
 local:
 	mkdir -p local
-	git -C local clone https://salsa.debian.org/live-team/live-build.git
+	git -C local clone https://salsa.debian.org/live-team/live-build.git || git -C local/live-build/ pull
 
 clean:
 	lb clean
