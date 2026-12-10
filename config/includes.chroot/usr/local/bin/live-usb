@@ -20,17 +20,12 @@ critical() {
 # From https://stackoverflow.com/questions/3231804/in-bash-how-to-add-are-you-sure-y-n-to-any-command-or-alias
 sure() {
   read -r -p "Are you sure? [y/N] " response
-  if [[ "${response}" =~ ^([yY][eE][sS]|[yY])$ ]]
-  then
-    return 0
-  else
-    return 1
-  fi
+  [[ "${response}" =~ ^([yY][eE][sS]|[yY])$ ]]
 }
 
 usage() {
   cat <<EOT
-Usage: $0 [options] DEST
+Usage: ${0##*/} [options] DEST
 
 Install the live system on (USB) drive DEST.
 
@@ -43,7 +38,7 @@ Options:
     -p           Partition the target drive
                    Implies -f and -g
     -q           Quiet: Print only summary and errors
-                   Redirects stdout to ./live-usb.log
+                   Redirects stdout to /tmp/live-usb.log
     -d           Debug: Print large amounts of information
     -Y           Do not ask for confirmation
     -h           Print this text and exit
@@ -73,8 +68,8 @@ sanity () {
 
 # $1: drive to work on
 partition() {
-  info "Nuking old MBR on $1..."
-  dd if=/dev/zero of="$1" bs=1M count=4 || critical "Unable to erase the MBR on $1!"
+  info "Wiping $1..."
+  wipefs -a "$1" || critical "Unable to erase the MBR on $1!"
   info "Partitioning $1..."
   parted -s "$1" mktable msdos || critical "Failed to make a partition table on $1!"
   parted -s "$1" mkpart primary fat32 0% 100% || critical "Failed to create a FAT32 partition on $1!"
@@ -233,7 +228,7 @@ then
   format "${part}"
 fi
 
-mount "${part}" "${mount}" || critical "Unable to mount ${part} on ${mount}"
+mount "${part}" "${mount}" || critical "Unable to mount ${part} on ${mount}!"
 
 copy "${src}" "${mount}"
 
