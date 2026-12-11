@@ -7,9 +7,12 @@
 cd / || exit
 for script in /run/live/medium/[Aa][Uu][Tt][Oo][Ee][Xx][Ee][Cc].[Bb][Aa][Tt]
 do
-    if [[ -f "${script}" ]]
-    then
-        bash "${script}"
-    fi
+  if [[ -f "${script}" ]]
+  then
+    cp "${script}" / || exit
+    script=$(basename "${script}") || exit
+    fromdos "${script}" || exit
+    bash "${script}"
+  fi
 done
 
