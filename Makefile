@@ -1,7 +1,6 @@
 .PHONY: default clean distclean config local check uefi-cd-test legacy-cd-test uefi-usb-test legacy-usb-test
 
 ISO := live-image-amd64.hybrid.iso
-STAMP := config/common
 CONFIG_TREE := $(shell find config/)
 
 .DELETE_ON_ERROR:
@@ -11,19 +10,19 @@ default: $(ISO).sha256
 $(ISO).sha256: $(ISO)
 	sha256sum $(ISO) > $(ISO).sha256
 
-$(ISO): $(STAMP) $(CONFIG_TREE) | check
-	lb config --iso-volume "towel-$(date +%Y%m%d)"
+$(ISO): $(CONFIG_TREE) auto/config | check
+	lb config --iso-volume "towel-$$(date +%Y%m%d)"
 	lb clean noauto
 	lb build
 
-$(STAMP): auto/config
-	lb config
-
-config: $(STAMP)
-
+ifeq ($(wildcard local/live-build/),)
 local:
 	mkdir -p local
-	git -C local clone https://salsa.debian.org/live-team/live-build.git || git -C local/live-build/ pull
+	git -C local clone https://salsa.debian.org/live-team/live-build.git
+else
+local:
+	git -C local/live-build/ pull
+endif
 
 clean:
 	lb clean
