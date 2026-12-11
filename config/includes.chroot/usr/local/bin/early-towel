@@ -4,11 +4,13 @@
 # early in the boot process
 
 # We need resolvconf for wg-quick, but it relocates resolv.conf
+# Done here because it gets overwritten late in the build process,
+# so doing it from a build hook is impractical.
 ln -sf /run/resolvconf/resolv.conf /etc/resolv.conf
 
 # copy files from the /include/ directory on live medium
 if [[ -d /run/live/medium/include/ ]]
 then
-    rsync -v --recursive /run/live/medium/include/ /
+  rsync -v --recursive /run/live/medium/include/ /
 fi
 
