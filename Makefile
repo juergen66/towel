@@ -1,4 +1,4 @@
-.PHONY: default clean distclean config local check uefi-cd-test legacy-cd-test uefi-usb-test legacy-usb-test
+.PHONY: default clean distclean local check uefi-cd-test legacy-cd-test uefi-usb-test legacy-usb-test
 
 ISO := live-image-amd64.hybrid.iso
 CONFIG_TREE := $(shell find config/)
