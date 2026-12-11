@@ -1,5 +1,7 @@
 #!/bin/sh
 
+set -e
+
 rm -f /etc/dropbear/dropbear_*_host_key*
 
 echo DROPBEAR_EXTRA_ARGS='"-R"' >> /etc/default/dropbear

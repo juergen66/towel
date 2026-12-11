@@ -1,21 +1,23 @@
 #!/bin/sh
 
+set -e
+
 # Removing unused packages
 UNUSED="info
-    logrotate
-    tasksel
-    raspi-firmware
-    firmware-nvidia-gsp
-    firmware-nvidia-tesla-gsp
-    firmware-qcom-dsp
+  logrotate
+  tasksel
+  raspi-firmware
+  firmware-nvidia-gsp
+  firmware-nvidia-tesla-gsp
+  firmware-qcom-dsp
 "
 
 for PACKAGE in $UNUSED
 do
-	if ! apt-get --purge --yes remove "${PACKAGE}"
-	then
-		echo "WARNING: removal of ${PACKAGE} failed."
-	fi
+  if ! apt-get --purge --yes remove "${PACKAGE}"
+  then
+    echo "WARNING: removal of ${PACKAGE} failed."
+  fi
 done
 
 # Truncating logs

@@ -1,2 +1,2 @@
 prog Terminal Alacritty alacritty
-prog    "WWW" ! firefox --profile /root/etc/firefox/
+prog "Web Browser" ! firefox --profile /root/etc/firefox/

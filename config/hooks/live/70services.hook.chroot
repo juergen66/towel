@@ -1,5 +1,7 @@
 #!/bin/sh
 
+set -e
+
 systemctl disable dropbear
 systemctl disable nfs-common
 systemctl disable openvpn
