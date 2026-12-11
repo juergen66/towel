@@ -1,0 +1,7 @@
+# Do not remove or replace anything from this file.
+# All packages listed below are essential for
+# the proper functioning of the live system
+
+bash
+tofrodos
+xserver-xorg
