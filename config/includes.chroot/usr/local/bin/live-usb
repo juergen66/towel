@@ -42,7 +42,7 @@ Options:
                    Implies -g
     -p           Partition the target drive
                    Implies -f and -g
-    -q           Quiet: Print only summary and errors
+    -q           Quiet: Suppress some of the normal output
                    Redirects stdout to /tmp/live-usb.log
     -d           Debug: Print large amounts of information
     -Y           Do not ask for confirmation
@@ -53,7 +53,7 @@ EOT
 
 # $1 source directory
 # $2 destination drive
-sanity () {
+sanity() {
   info "Sanity check..."
   [[ -d "$1" ]] || critical "Source directory $1 doesn't exist!"
 
@@ -74,7 +74,7 @@ sanity () {
 # $1: drive to work on
 partition() {
   info "Wiping $1..."
-  wipefs -a "$1" 2>&1 || critical "Unable wipe $1!"
+  wipefs -a "$1" || critical "Unable to wipe $1!"
   info "Partitioning $1..."
   parted -s "$1" mktable msdos || critical "Failed to make a partition table on $1!"
   parted -s "$1" mkpart primary fat32 0% 100% || critical "Failed to create a FAT32 partition on $1!"
@@ -149,7 +149,7 @@ do
 done
 
 if [[ "${want_debug}" -eq 1 && "${want_quiet}" -eq 1 ]]
-then 
+then
   critical "-q and -d are incompatible!"
 fi
 
@@ -210,7 +210,12 @@ then
 else
   echo "  GRUB will not be installed."
 fi
-echo "  UEFI will be copied from ${src}/EFI/."
+
+efidir=( "${src}"[Ee][Ff][Ii]/ )
+if [[ -d ${efidir[*]} ]]
+then
+  echo "  UEFI will be copied from ${efidir[*]}."
+fi
 
 [[ "${confirm}" -eq 0 ]] || sure || exit 0
 
