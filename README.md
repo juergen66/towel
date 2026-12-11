@@ -1,7 +1,14 @@
 # Towel Live
 
 ## Summary
-A Debian (Sid) based live system builder
+A Debian (Sid) based live system builder. It is intended to run on a Debian amd64 system, possibly virtual.
+
+## Build Prerequistites
+The only thing absolutely required is live-build, but to follow the recommended build process, the following are required:
+* make
+* git
+* shellcheck
+* qemu (for testing)
 
 ## Recommended steps to create an ISO
 ```
@@ -10,6 +17,43 @@ cd towel
 make local
 sudo make
 ```
+
+A word about the `make local` step: This clones the official live-build repository into the `local/` directory in the source tree. `lb` looks for scripts to run in this directory with higher priority than the scripts that come with the live-build package. In that way, you can run the latest scripts without having to install from the repository system wide.
+
+## Runtime Customization
+### include/ Directory
+If a directory named `include` is found in the root of the boot medium, its contents are copied into the root of the running system.
+
+**Note**:
+
+This copy (actually rsync) runs relatively early during the boot process. Still, there is no guarantee that configuration files copied here will be available by the time the service they modify starts. If you want to make sure, restart/reload the service later in AUTOEXEC.BAT.
+
+Ownership and permissions will not be copied in any useful way in this process. If files copied need specific ownership and mode, set those in AUTOEXEC.BAT later.
+
+The copy has a sixty second time limit. Besides, files copied like this end up in RAM. The feature is intended to copy a few scripts or configuration files; keep it light.
+
+The `include` directory is copied by a service called `early-towel`. If it does not seem to work, try looking at that service's status: `systemctl status early-towel.service`.
+
+### AUTOEXC.BAT
+A valid Bash script in the root of the boot medium and named `AUTOEXEC.BAT` (case insensitive - `AuToExEc.BaT` will work) is executed late during the boot process.
+
+**Note**:
+
+This script also has a sixty second time limit. It holds up the automatic login to the live system, so if you need to kick off something long running, run it in the background.
+
+Also note that while `AUTOEXEC.BAT` is guaranteed to run after the network system has been initialized, there is no guarantee that the network is actually connected.
+
+One possible use is to store an archive in the `include` directory (see above), and unpack it using `AUTOEXEC.BAT`.
+
+`AUTOEXEC.BAT` executes in the root of the live system.
+
+`AUTOEXEC.BAT` is run by a service called `late-towel`. If it does not seem to work, try looking at that service's status: `systemctl status late-towel.service`.
+
+### /root/.xinitrc.d
+Any files in `/root/.xinitrc.d` in the live system are processed while the X11 system starts. This can be used to run scripts specific to the GUI environment. These scripts will typically be deposited there from the `include` directory and/or by `AUTOEXEC.BAT`.
+
+**Note:**
+These scripts follow the run-parts standard. That means their names can only use alphanumeric characters, underscores ('_') and dashes ('-'). Thus, `.sh` extensions (for example) will cause scripts to be ignored. Scripts are run in alphabetical order. The scripts must have the execute bit set.
 
 ## License
 The contents of this repository are covered by the MIT license.
