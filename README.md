@@ -23,6 +23,36 @@ sudo make
 
 A word about the `make local` step: This clones the official live-build repository into the `local/` directory in the source tree. `lb` looks for scripts to run in this directory with higher priority than the scripts that come with the live-build package. In that way, you can run the latest scripts without having to install from the repository system wide.
 
+## Usage
+The image can still be writtten to a DVD using your favorite burner software, but a more common approach will be to write it to a USB device, most likely a thumb drive.
+
+### dd et. al.
+You can just `dd` the image to your thumb drive in the canonical way:
+```
+sudo dd if=live-image-amd64.hybrid.iso of=/dev/sdX bs=4M status=progress oflag=sync
+```
+where /dev/sdX is the drive you want to use.
+
+**STANDARD DISCLAIMER: Yhis will utterly destroy anything you previously had on the drive**
+
+This leaves you with a drive that essentially emulates an optical boot medium. Most notably, it is read only. It only uses about the first 1.5GB of the drive. The rest could be converted to storage space, but some operating systems have a hard time accessing that. See the next paragraph for a solution to that conundrum.
+
+### live-usb
+The live system comes with `live-usb`, a utility to install it on a drive  in a way that leaves the leftover storage space easily accessible: It (optionally) creates one big partition on the drive, copies the live system to that partition, and makes it bootable.
+
+`live-usb` will only run from a towel live system. The most common approach is to copy the image to a thumb drive as described above, boot it to RAM, and then use live-usb for the 'real' installation.
+
+See `live-usb -h` for a complete list of options. For example, you can mount a downloaded ISO, and write the system using the mount point as the source (`-s /mnt/`). 
+
+The two most common use cases are:
+#### Install from scratch
+`live-usb -p /dev/sdX` will partition the drive, copy the currently running system to it, and make it bootable.
+
+**This, too, will completely destroy everything that was on the drive. Make sure to specify the correct device!** `live-usb` will give you a quick summary of what it is about to do, and ask for confirmation.
+
+#### Update an existing system
+`live-usb /dev/sdX` will only update the live system by copying the `/live/` directory from the running system (under `/run/live/medium`) to the root of the first partition of the target drive
+
 ## Runtime Customization
 ### include/ Directory
 If a directory named `include` is found in the root of the boot medium, its contents are copied into the root of the running system.
@@ -50,7 +80,7 @@ Also note that while `AUTOEXEC.BAT` is guaranteed to run after the network syste
 
 One possible use is to store an archive in the `include` directory (see above), and unpack it using `AUTOEXEC.BAT`.
 
-`AUTOEXEC.BAT` executes in the root of the live system. It gets copied from its initial location on the boot medium to /AUTOEXEC.BAT (always uppercase), and run through `fromdos`. The latter is in case it was edited under Windows; Windows line endings will cause the script to fail in bash.
+The working directory of `AUTOEXEC.BAT` is the root of the live system. It gets copied from its initial location on the boot medium to /AUTOEXEC.BAT (always uppercase), and processed with `fromdos`. The latter is in case it was edited under Windows; Windows line endings will cause the script to fail in bash.
 
 `AUTOEXEC.BAT` is run by a service called `late-towel`. If it does not seem to work, try looking at that service's status: `systemctl status late-towel.service`. Also note that everything started from `late-towel` is tied to the life cycle of the service, so background jobs started from there will be killed when the service gets killed or restarted. If `AUTOEXEC.BAT` fails, the service will be marked as failed, too.
 
