@@ -18,6 +18,7 @@ parted
 resolvconf
 rsync
 shim-signed
+systemd-sysv
 tofrodos
 util-linux
 xfonts-base
