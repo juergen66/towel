@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# If you are removing a service from the package lists,
+# also remove it from this script
+
 set -e
 
 systemctl disable dropbear
