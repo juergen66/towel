@@ -16,6 +16,8 @@ vlock
 
 # Boot
 efibootmgr
+grub-efi-amd64-signed
+shim-signed
 
 # live system
 live-tools

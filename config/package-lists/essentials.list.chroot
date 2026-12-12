@@ -7,20 +7,21 @@ live-boot
 live-config
 live-config-systemd
 
-# important utilities 
-alacritty
-dosfstools
-grub-pc-bin
-grub-efi-amd64-signed
-icewm
-menu
-parted
+# startup scripts
 resolvconf
 rsync
-shim-signed
-systemd-sysv
 tofrodos
-util-linux
+
+# basic desktop  environment
+alacritty
+icewm
+menu
 xfonts-base
 xinit
 xserver-xorg
+
+# live-usb
+grub-pc-bin
+parted
+dosfstools
+util-linux

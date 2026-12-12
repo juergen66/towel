@@ -14,5 +14,3 @@ python3-urwid
 python3-venv
 ipython3
 
-# live system itself
-live-build
