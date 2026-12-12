@@ -105,7 +105,7 @@ cleanup() {
 dest=
 src="/run/live/medium/"
 
-while getopts "pfghqYs:" opt
+while getopts "pfghdYs:" opt
 do
   case ${opt} in
     h ) usage
@@ -121,6 +121,8 @@ do
         want_grub=1
       ;;
     g ) want_grub=1
+      ;;
+    d ) want_debug=1
       ;;
     Y ) confirm=0
       ;;
