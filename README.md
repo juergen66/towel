@@ -50,15 +50,15 @@ Also note that while `AUTOEXEC.BAT` is guaranteed to run after the network syste
 
 One possible use is to store an archive in the `include` directory (see above), and unpack it using `AUTOEXEC.BAT`.
 
-`AUTOEXEC.BAT` executes in the root of the live system as /AUTOEXEC.BAT (always uppercase).
+`AUTOEXEC.BAT` executes in the root of the live system. It gets copied from its initial location on the boot medium to /AUTOEXEC.BAT (always uppercase), and run through `fromdos`. The latter is in case it was edited under Windows; Windows line endings will cause the script to fail in bash.
 
-`AUTOEXEC.BAT` is run by a service called `late-towel`. If it does not seem to work, try looking at that service's status: `systemctl status late-towel.service`. Also note that everything started from `late-towel` is tied to the life cycle of the service, so background jobs started from there will be killed when the service gets killed or restarted.
+`AUTOEXEC.BAT` is run by a service called `late-towel`. If it does not seem to work, try looking at that service's status: `systemctl status late-towel.service`. Also note that everything started from `late-towel` is tied to the life cycle of the service, so background jobs started from there will be killed when the service gets killed or restarted. If `AUTOEXEC.BAT` fails, the service will be marked as failed, too.
 
 ### /root/.xinitrc.d
 Any files in `/root/.xinitrc.d` in the live system are processed while the X11 system starts. This can be used to run scripts specific to the GUI environment. These scripts will typically be deposited there from the `include` directory and/or by `AUTOEXEC.BAT`.
 
 **Note:**
-These scripts follow the run-parts standard. That means their names can only use alphanumeric characters, underscores ('_') and dashes ('-'). Thus, `.sh` extensions (for example) will cause scripts to be ignored. Scripts are run in alphabetical order. The scripts must have the execute bit set.
+These scripts follow the run-parts standard. That means their names can only use alphanumeric characters, underscores ('_') and dashes ('-'). Thus, `.sh` extensions (for example) will cause scripts to be ignored. The scripts must have the execute bit set. If the scripts came from the `include/` directory, this is not guaranteed. The best solution is to set the execute bit from `AUTOEXEC.BAT` (`chmod u+x /root/.xinitrc.d/*`).
 
 The scripts run in lexicographical order, and stay in the foreground. Thus, a script that does not terminate will hold up all the ones that come after it and with them the entire start process of X11.
 
