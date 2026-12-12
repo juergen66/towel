@@ -12,7 +12,7 @@ resolvconf
 rsync
 tofrodos
 
-# basic desktop  environment
+# basic desktop environment
 alacritty
 icewm
 menu
@@ -21,7 +21,8 @@ xinit
 xserver-xorg
 
 # live-usb
+dosfstools
 grub-pc-bin
 parted
-dosfstools
+# rsync is needed here, too
 util-linux
