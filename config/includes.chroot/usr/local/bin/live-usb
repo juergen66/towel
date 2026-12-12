@@ -105,7 +105,7 @@ cleanup() {
 dest=
 src="/run/live/medium/"
 
-while getopts "pfghqdYs:" opt
+while getopts "pfghqYs:" opt
 do
   case ${opt} in
     h ) usage
@@ -121,8 +121,6 @@ do
         want_grub=1
       ;;
     g ) want_grub=1
-      ;;
-    d ) want_debug=1
       ;;
     Y ) confirm=0
       ;;
@@ -190,12 +188,13 @@ else
   echo "  GRUB will not be installed."
 fi
 
-efidir=( "${src}"EFI/ )
-if [[ -d ${efidir[*]} ]]
+efidir="${src}"EFI/
+if [[ -d ${efidir} ]]
 then
-  echo "  UEFI will be copied from ${efidir[*]}."
+  echo "  UEFI will be copied from ${efidir}."
 else
-  echo "  There is no EFI directory in ${src}!"
+  echo "  There is no EFI directory in ${src}."
+  echo "  The system will only boot in legacy BIOS mode!"
 fi
 
 [[ "${confirm}" -eq 0 ]] || sure || exit 0
