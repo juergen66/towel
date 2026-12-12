@@ -9,29 +9,21 @@ eject
 kbd
 locales
 man-db
-menu
 psmisc
 rlwrap
 setserial
-util-linux
 vlock
 
 # Boot
 efibootmgr
-grub-pc-bin
-grub-efi-amd64-signed
-shim-signed
+
+# live system
+live-tools
 
 # X11
-alacritty
 x11-utils
 xdg-utils
-xinit
-xfonts-base
 xterm
-
-# WM
-icewm
 
 # Sound
 alsa-utils

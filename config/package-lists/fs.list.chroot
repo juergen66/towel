@@ -9,7 +9,6 @@ extundelete
 genext2fs
 
 # DOS/Windows
-dosfstools
 fatattr
 fatresize
 mtools
@@ -39,7 +38,6 @@ fdisk
 gdisk
 gpart
 gparted
-parted
 
 # Maintenance
 disktype

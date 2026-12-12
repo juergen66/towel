@@ -2,6 +2,24 @@
 # All packages listed below are essential for
 # the proper functioning of the live system
 
-bash
+# live system proper
+live-boot
+live-config
+live-config-systemd
+
+# important utilities 
+alacritty
+dosfstools
+grub-pc-bin
+grub-efi-amd64-signed
+icewm
+menu
+parted
+resolvconf
+rsync
+shim-signed
 tofrodos
+util-linux
+xfonts-base
+xinit
 xserver-xorg

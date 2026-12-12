@@ -9,7 +9,6 @@ netwox
 ntpsec-ntpdate
 network-manager
 network-manager-tui
-resolvconf
 
 # Connectivity
 6tunnel
