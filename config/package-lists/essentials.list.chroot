@@ -25,4 +25,5 @@ dosfstools
 grub-pc-bin
 parted
 # rsync is needed here, too
+udev
 util-linux

@@ -1,11 +1,17 @@
-tnftp
+# web
 firefox
-freerdp3-x11
 lynx
+
+# remote access
+freerdp3-x11
 openssh-client
+
+# file transfer
+tnftp
 smbclient
 samba-common-bin
-swaks
 tftp-hpa
+
+# misc
+swaks
 tinyirc
-##xvnc4viewer
