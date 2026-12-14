@@ -46,6 +46,7 @@ EOT
 sanity() {
   echo "Sanity check..."
   [[ -d "$1" ]] || critical "Source directory $1 doesn't exist!"
+  [[ -f "$1"/live/filesystem.squashfs ]] || critical "Source doesn't look like a live system!"
 
   [[ -b "$2" ]] || critical "Destination $2 is not a block device!"
 
@@ -84,15 +85,16 @@ format() {
 copy() {
   echo "Copying system from $1 to $2..."
   local rsync_opts=(--recursive --times --modify-window=1 --info=progress2)
-  rsync "${rsync_opts[@]}" --exclude="live/" "$1" "$2" || critical "Failed copying system!"
-  rsync --delete "${rsync_opts[@]}" "${1}live/" "$2/live/" || critical "Failed copying live/!"
+  rsync "${rsync_opts[@]}" --exclude="/live/" "$1" "$2" || critical "Failed copying system!"
+  rsync --delete --inplace "${rsync_opts[@]}" "${1}live/" "$2/live/" || critical "Failed copying live/!"
 }
 
 # $1 destination drive
 # $2 destination directory
 grub() {
-  # The x86_64-efi is not installed. Everything we need comes from the EFI directory
-  # which is copied from the source hierarchy without needing an installation.
+  # This does not install the x86_64-efi bootloader.
+  # Everything we need for that comes from the EFI directory, which is copied
+  # from the source hierarchy without needing an installation.
   echo "Installing GRUB on $1..."
   grub-install --target=i386-pc --boot-directory="$2/boot" "$1" || critical "GRUB installation failed!"
 }
@@ -197,6 +199,18 @@ then
 else
   echo "  There is no EFI directory in ${src}."
   echo "  The system will only boot in legacy BIOS mode!"
+fi
+
+ptype=$(lsblk -ndo PTTYPE "${dest}")
+if [[ "${want_partition}" -eq 0 && "${want_grub}" -eq 1 && "${ptype}" != "dos" ]]
+then
+  echo "**"
+  echo "** WARNING **"
+  echo "**"
+  echo "The partition type on ${dest} is $ptype."
+  echo "This is likely to lead to issues booting in legacy mode."
+  echo "It is recommended to run with the -p option to create a DOS MBR."
+  echo "If you choose to continue, watch the output of grub-install closely!"
 fi
 
 [[ "${confirm}" -eq 0 ]] || sure || exit 0
