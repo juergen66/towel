@@ -51,7 +51,7 @@ The two most common use cases are:
 **This, too, will completely destroy everything that was on the drive. Make sure to specify the correct device!** `live-usb` will give you a quick summary of what it is about to do, and ask for confirmation.
 
 #### Update an existing system
-`live-usb /dev/sdX` will only update the live system by copying the `/live/` directory from the running system (under `/run/live/medium`) to the root of the first partition of the target drive
+`live-usb -g /dev/sdX` will only update the live system by copying the `/live/` directory from the running system (under `/run/live/medium`) to the root of the first partition of the target drive, and reinstall GRUB. It is recommended to always re-install grub so the bootloader stays in sync with the modules included in the system.
 
 ## Runtime Customization
 ### include/ Directory
