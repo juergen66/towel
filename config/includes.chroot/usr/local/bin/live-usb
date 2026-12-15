@@ -7,7 +7,7 @@ want_partition=0
 want_format=0
 want_grub=0
 want_debug=0
-confirm=1
+want_confirm=1
 
 critical() {
   echo "CRITICAL: $*" >&2
@@ -38,6 +38,7 @@ Options:
     -Y           Do not ask for confirmation
     -h           Print this text and exit
 
+PLEASE NOTE: -Y will be overridden if serious warnings come up.
 EOT
 }
 
@@ -84,9 +85,13 @@ format() {
 # $2: destination directory
 copy() {
   echo "Copying system from $1 to $2..."
-  local rsync_opts=(--recursive --times --modify-window=1 --info=progress2)
-  rsync "${rsync_opts[@]}" --exclude="/live/" "$1" "$2" || critical "Failed copying system!"
-  rsync --delete --inplace "${rsync_opts[@]}" "${1}live/" "$2/live/" || critical "Failed copying live/!"
+  local rsync_opts=(--recursive --times --modify-window=1 --info=progress2 --delete)
+  if [[ want_grub -eq 1 ]]
+  then
+    rsync "${rsync_opts[@]}" "$1"boot/ "$2"boot/ || critical "Failed copying boot!"
+    rsync "${rsync_opts[@]}" "$1"EFI/ "$2"EFI/ || critical "Failed copying UEFI!"
+  fi
+  rsync --inplace "${rsync_opts[@]}" "${1}live/" "$2/live/" || critical "Failed copying live/!"
 }
 
 # $1 destination drive
@@ -126,7 +131,7 @@ do
       ;;
     d ) want_debug=1
       ;;
-    Y ) confirm=0
+    Y ) want_confirm=0
       ;;
     * ) usage
         exit 1
@@ -190,30 +195,36 @@ then
   echo "  i386-pc GRUB will be installed on ${dest}."
 else
   echo "  GRUB will not be installed."
+  efidir="${src}"EFI/
+  if [[ -d ${efidir} ]]
+  then
+    echo "  UEFI will be copied from ${efidir}."
+  else
+    echo "  There is no EFI directory in ${src}."
+    echo "  The system will only boot in legacy BIOS mode!"
+    want_confirm=1
+  fi
 fi
 
-efidir="${src}"EFI/
-if [[ -d ${efidir} ]]
-then
-  echo "  UEFI will be copied from ${efidir}."
-else
-  echo "  There is no EFI directory in ${src}."
-  echo "  The system will only boot in legacy BIOS mode!"
-fi
-
-ptype=$(lsblk -ndo PTTYPE "${dest}")
+ptype=$(lsblk -ndo PTTYPE "${dest}") || ptype="none"
 if [[ "${want_partition}" -eq 0 && "${want_grub}" -eq 1 && "${ptype}" != "dos" ]]
 then
-  echo "**"
-  echo "** WARNING **"
-  echo "**"
-  echo "The partition type on ${dest} is $ptype."
-  echo "This is likely to lead to issues booting in legacy mode."
-  echo "It is recommended to run with the -p option to create a DOS MBR."
-  echo "If you choose to continue, watch the output of grub-install closely!"
+  if [[ "${ptype}" == "none" ]]
+  then
+    critical "No partition table detected. Please re-run with -p!"
+  else
+    echo "**"
+    echo "** WARNING **"
+    echo "**"
+    echo "The partition type on ${dest} is $ptype."
+    echo "This is likely to lead to issues booting in legacy mode."
+    echo "It is recommended to run with the -p option to create a DOS MBR."
+    echo "If you choose to continue, watch the output of grub-install closely!"
+    want_confirm=1
+  fi
 fi
 
-[[ "${confirm}" -eq 0 ]] || sure || exit 0
+[[ "${want_confirm}" -eq 0 ]] || sure || exit 0
 
 mount=$(mktemp -d /tmp/live-usb.XXXXX) || critical "Unable to create temp dir!"
 
