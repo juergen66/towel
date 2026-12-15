@@ -24,25 +24,27 @@ sudo make
 A word about the `make local` step: This clones the official live-build repository into the `local/` directory in the source tree. `lb` looks for scripts to run in this directory with higher priority than the scripts that come with the live-build package. In that way, you can run the latest scripts without having to install from the repository system wide.
 
 ## Usage
-The image can still be writtten to a DVD using your favorite burner software, but a more common approach will be to write it to a USB device, most likely a thumb drive.
+The image can still be written to a DVD using your favorite burner software, but a more common approach will be to write it to a USB device, most likely a thumb drive.
 
-### dd et. al.
+### dd et al.
 You can just `dd` the image to your thumb drive in the canonical way:
 ```
 sudo dd if=live-image-amd64.hybrid.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 where /dev/sdX is the drive you want to use.
 
-**STANDARD DISCLAIMER: Yhis will utterly destroy anything you previously had on the drive**
+**STANDARD DISCLAIMER: This will utterly destroy anything you previously had on the drive**
 
 This leaves you with a drive that essentially emulates an optical boot medium. Most notably, it is read only. It only uses about the first 1.5GB of the drive. The rest could be converted to storage space, but some operating systems have a hard time accessing that. See the next paragraph for a solution to that conundrum.
 
 ### live-usb
-The live system comes with `live-usb`, a utility to install it on a drive  in a way that leaves the leftover storage space easily accessible: It (optionally) creates one big partition on the drive, copies the live system to that partition, and makes it bootable.
+The live system comes with `live-usb`, a utility to install it on a drive in a way that leaves the leftover storage space easily accessible: It (optionally) creates one big partition on the drive, copies the live system to that partition, and makes it bootable.
 
 `live-usb` will only run from a towel live system. The most common approach is to copy the image to a thumb drive as described above, boot it to RAM, and then use live-usb for the 'real' installation.
 
 See `live-usb -h` for a complete list of options. For example, you can mount a downloaded ISO, and write the system using the mount point as the source (`-s /mnt/`). 
+
+Run without any  options, `live-usb <destination>` will only copy  the `/live/` directory from  the source to the target. In most other cases (any scenario where GRUB is installed), it will also copy `/boot/` and `/EFI/`. No other directories  will be copied.
 
 The two most common use cases are:
 #### Install from scratch
@@ -51,7 +53,7 @@ The two most common use cases are:
 **This, too, will completely destroy everything that was on the drive. Make sure to specify the correct device!** `live-usb` will give you a quick summary of what it is about to do, and ask for confirmation.
 
 #### Update an existing system
-`live-usb -g /dev/sdX` will only update the live system by copying the `/live/` directory from the running system (under `/run/live/medium`) to the root of the first partition of the target drive, and reinstall GRUB. It is recommended to always re-install grub so the bootloader stays in sync with the modules included in the system.
+`live-usb -g /dev/sdX` will only update the live system by copying the source directory from the running system (under `/run/live/medium`) to the root of the first partition of the target drive, and reinstall GRUB. Everything besides `/live/`, `/boot/` and `/EFI/` on the destination will remain untouched.
 
 ## Runtime Customization
 ### include/ Directory
