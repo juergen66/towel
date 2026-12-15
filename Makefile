@@ -34,13 +34,13 @@ check:
 	shellcheck auto/* config/hooks/live/* config/includes.chroot/usr/local/bin/*
 
 uefi-cd-test:
-	qemu-system-x86_64 -enable-kvm -m 2048 -cdrom $(ISO) -bios /usr/share/qemu/OVMF.fd
+	qemu-system-x86_64 -enable-kvm -m 4096 -cdrom $(ISO) -bios /usr/share/qemu/OVMF.fd
 
 legacy-cd-test:
-	qemu-system-x86_64 -enable-kvm -m 2048 -cdrom $(ISO) -bios /usr/share/seabios/bios.bin
+	qemu-system-x86_64 -enable-kvm -m 4096 -cdrom $(ISO) -bios /usr/share/seabios/bios-256k.bin
 
 uefi-usb-test:
-	qemu-system-x86_64 -enable-kvm -m 2048  -drive readonly=on,if=none,id=usbstick,format=raw,file=$(ISO) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on -bios /usr/share/qemu/OVMF.fd
+	qemu-system-x86_64 -enable-kvm -m 4096  -drive readonly=on,if=none,id=usbstick,format=raw,file=$(ISO) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on -bios /usr/share/qemu/OVMF.fd
 
 legacy-usb-test:
-	qemu-system-x86_64 -enable-kvm -m 2048  -drive readonly=on,if=none,id=usbstick,format=raw,file=$(ISO) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on -bios /usr/share/seabios/bios.bin
+	qemu-system-x86_64 -enable-kvm -m 4096  -drive readonly=on,if=none,id=usbstick,format=raw,file=$(ISO) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on -bios /usr/share/seabios/bios-256k.bin
