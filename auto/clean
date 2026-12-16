@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# Empty tmp/
+rm -rf tmp/*
+
 # The stage configurations are to be rebuilt
 # after every cleanup
 rm -f config/binary
