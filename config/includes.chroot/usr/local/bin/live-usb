@@ -52,14 +52,14 @@ sanity() {
   [[ -b "$2" ]] || critical "Destination $2 is not a block device!"
 
   local type
-  type=$(lsblk -ndo TYPE -- "$2") || critical "Unable to get $2 details!"
+  type=$(lsblk -ndo TYPE "$2") || critical "Unable to get $2 details!"
   if [[ "${type}" != disk && "${type}" != loop ]]
   then
     critical "$2 is not a disk or loop device!"
   fi
 
   local mounts
-  mounts=$(lsblk -no MOUNTPOINTS -- "$2") || critical "Unable to get $2 details!"
+  mounts=$(lsblk -no MOUNTPOINTS "$2") || critical "Unable to get $2 details!"
   [[ -z "${mounts//[[:space:]]/}" ]] || critical "At least one partition on $2 is in use!"
 }
 
@@ -81,17 +81,21 @@ format() {
   sync || critical "Unable to sync $1!"
 }
 
-# $1: source directory, with trailing slash
-# $2: destination directory
+# $1: source directory (no trailing slash)
+# $2: destination directory (no trailing slash)
 copy() {
   echo "Copying system from $1 to $2..."
   local rsync_opts=(--recursive --times --modify-window=1 --info=progress2 --delete)
-  if [[ want_grub -eq 1 ]]
+  if [[ "${want_grub}" -eq 1 ]]
   then
-    rsync "${rsync_opts[@]}" "$1"boot/ "$2"boot/ || critical "Failed copying boot!"
-    rsync "${rsync_opts[@]}" "$1"EFI/ "$2"EFI/ || critical "Failed copying UEFI!"
+    rsync "${rsync_opts[@]}" "$1"/boot/ "$2"/boot/ || critical "Failed copying boot!"
+    rsync "${rsync_opts[@]}" "$1"/EFI/ "$2"/EFI/ || critical "Failed copying UEFI!"
   fi
-  rsync --inplace "${rsync_opts[@]}" "${1}live/" "$2/live/" || critical "Failed copying live/!"
+  rsync --inplace "${rsync_opts[@]}" "$1/live/" "$2/live/" && return
+  echo "CRITICAL: The copy of the live system failed!"
+  echo "This probably means that $2 is currently unbootable."
+  echo "Please try re-running live-usb before attempting to boot from $2!"
+  exit 1
 }
 
 # $1 destination drive
@@ -161,11 +165,11 @@ else
   part="${dest}"1
 fi
 
-src=$(realpath "${src}")/ || critical "Invalid source path!"
+src=$(realpath "${src}") || critical "Invalid source path!"
 
 sanity "${src}" "${dest}"
 
-details=$(lsblk "${dest}" -n -d -o MODEL,SIZE) || critical "Unable to get ${dest} details!"
+details=$(lsblk -n -d -o MODEL,SIZE "${dest}") || critical "Unable to get ${dest} details!"
 
 cat <<EOT
 
@@ -193,30 +197,34 @@ fi
 if [[ "${want_grub}" -eq 1 ]]
 then
   echo "  i386-pc GRUB will be installed on ${dest}."
-else
-  echo "  GRUB will not be installed."
-  efidir="${src}"EFI/
+  efidir="${src}"/EFI/
   if [[ -d ${efidir} ]]
   then
     echo "  UEFI will be copied from ${efidir}."
+    echo "  /boot/, /EFI/ and /live/ on ${part} will be overwritten."
   else
     echo "  There is no EFI directory in ${src}."
     echo "  The system will only boot in legacy BIOS mode!"
+    echo "  /boot/ and /live/ on ${part} will be overwritten."
     want_confirm=1
   fi
+else
+  echo "  GRUB will not be installed."
+  echo "  /live/ on ${part} will be overwritten."
 fi
 
-ptype=$(lsblk -ndo PTTYPE "${dest}") || ptype="none"
+
+ptype=$(lsblk -ndo PTTYPE "${dest}") || critical "Unable to determine type of partition table!"
 if [[ "${want_partition}" -eq 0 && "${want_grub}" -eq 1 && "${ptype}" != "dos" ]]
 then
-  if [[ "${ptype}" == "none" ]]
+  if [[ -z "${ptype}" ]]
   then
     critical "No partition table detected. Please re-run with -p!"
   else
     echo "**"
     echo "** WARNING **"
     echo "**"
-    echo "The partition type on ${dest} is $ptype."
+    echo "The partition type on ${dest} is ${ptype}."
     echo "This is likely to lead to issues booting in legacy mode."
     echo "It is recommended to run with the -p option to create a DOS MBR."
     echo "If you choose to continue, watch the output of grub-install closely!"
@@ -224,7 +232,7 @@ then
   fi
 fi
 
-[[ "${want_confirm}" -eq 0 ]] || sure || exit 0
+[[ "${want_confirm}" -eq 0 ]] || sure || exit 1
 
 mount=$(mktemp -d /tmp/live-usb.XXXXX) || critical "Unable to create temp dir!"
 
