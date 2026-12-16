@@ -57,7 +57,10 @@ sanity() {
 
   [[ -b "$2" ]] || critical "Destination $2 is not a block device!"
 
-  [[ -b "$3" ]] || critical "Destination partition $3 is not a block device!"
+  if [[ "${want_partition} -eq 0 ]]
+  then
+    [[ -b "$3" ]] || critical "Destination partition $3 is not a block device!"
+  fi
 
   local type
   type=$(lsblk -ndo TYPE "$2") || critical "Unable to get $2 details!"
