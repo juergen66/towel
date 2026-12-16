@@ -57,7 +57,7 @@ sanity() {
 
   [[ -b "$2" ]] || critical "Destination $2 is not a block device!"
 
-  if [[ "${want_partition} -eq 0 ]]
+  if [[ "${want_partition}" -eq 0 ]]
   then
     [[ -b "$3" ]] || critical "Destination partition $3 is not a block device!"
   fi
