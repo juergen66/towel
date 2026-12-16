@@ -44,12 +44,20 @@ EOT
 
 # $1 source directory
 # $2 destination drive
+# $2 destination partition
 sanity() {
   echo "Sanity check..."
   [[ -d "$1" ]] || critical "Source directory $1 doesn't exist!"
+
+  if [[ "${want_grub}" -eq 1 ]]
+  then
+    [[ -d "$1"/boot/ ]] || critical "No /boot/ in source!"
+  fi
   [[ -f "$1"/live/filesystem.squashfs ]] || critical "Source doesn't look like a live system!"
 
   [[ -b "$2" ]] || critical "Destination $2 is not a block device!"
+
+  [[ -b "$3" ]] || critical "Destination partition $3 is not a block device!"
 
   local type
   type=$(lsblk -ndo TYPE "$2") || critical "Unable to get $2 details!"
@@ -89,13 +97,15 @@ copy() {
   if [[ "${want_grub}" -eq 1 ]]
   then
     rsync "${rsync_opts[@]}" "$1"/boot/ "$2"/boot/ || critical "Failed copying boot!"
-    rsync "${rsync_opts[@]}" "$1"/EFI/ "$2"/EFI/ || critical "Failed copying UEFI!"
+    if [[ -d "$1"/EFI/ ]]
+    then
+      rsync "${rsync_opts[@]}" "$1"/EFI/ "$2"/EFI/ || critical "Failed copying UEFI!"
+    fi
   fi
   rsync --inplace "${rsync_opts[@]}" "$1/live/" "$2/live/" && return
-  echo "CRITICAL: The copy of the live system failed!"
-  echo "This probably means that $2 is currently unbootable."
-  echo "Please try re-running live-usb before attempting to boot from $2!"
-  exit 1
+  critical "The copy of the live system failed!
+This probably means that $2 is currently unbootable.
+Please try re-running live-usb before attempting to boot from $2!"
 }
 
 # $1 destination drive
@@ -167,7 +177,7 @@ fi
 
 src=$(realpath "${src}") || critical "Invalid source path!"
 
-sanity "${src}" "${dest}"
+sanity "${src}" "${dest}" "${part}"
 
 details=$(lsblk -n -d -o MODEL,SIZE "${dest}") || critical "Unable to get ${dest} details!"
 
