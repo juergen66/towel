@@ -27,6 +27,7 @@ endif
 
 clean:
 	lb clean
+	rm -rf tmp/*
 
 distclean:
 	lb clean --purge
