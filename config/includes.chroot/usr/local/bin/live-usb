@@ -101,15 +101,20 @@ format() {
 
 # $1: source directory (no trailing slash)
 # $2: destination directory (no trailing slash)
+# $3: destination drive
 copy() {
   echo "Copying system from $1 to $2..."
   local rsync_opts=(--recursive --times --modify-window=1 --info=progress2 --delete)
   if [[ "${want_grub}" -eq 1 ]]
   then
-    rsync "${rsync_opts[@]}" "$1"/boot/ "$2"/boot/ || critical "Failed copying boot!"
+    rsync "${rsync_opts[@]}" "$1"/boot/ "$2"/boot/ || critical "Failed copying boot!
+This probably means that $2 is currently unbootable.
+Please try re-running live-usb before attempting to boot from $2!"
     if [[ -d "$1"/EFI/ ]]
     then
-      rsync "${rsync_opts[@]}" "$1"/EFI/ "$2"/EFI/ || critical "Failed copying UEFI!"
+      rsync "${rsync_opts[@]}" "$1"/EFI/ "$2"/EFI/ || critical "Failed copying UEFI!
+This probably means that $2 is currently unbootable.
+Please try re-running live-usb before attempting to boot from $2!"
     fi
   fi
   rsync --inplace "${rsync_opts[@]}" "$1/live/" "$2/live/" && return
@@ -157,7 +162,7 @@ do
       ;;
     Y ) want_confirm=0
       ;;
-    * ) usage
+    * ) >&2 usage
         exit 1
       ;;
   esac
@@ -176,7 +181,14 @@ then
   >&2 usage
   exit 1
 fi
-dest=$(realpath "$1") || critical "Invalid destination path!"
+dest=$(realpath -e "$1") || critical "Invalid destination path!"
+
+shift
+
+if [[ "$#" -gt 0 ]]
+then
+  critical "Extraneous parameter(s): '${*}'!"
+fi
 
 if [[ "${dest}" == *[0-9] ]]
 then
@@ -185,7 +197,7 @@ else
   part="${dest}"1
 fi
 
-src=$(realpath "${src}") || critical "Invalid source path!"
+src=$(realpath -e "${src}") || critical "Invalid source path!"
 
 sanity "${src}" "${dest}" "${part}"
 
@@ -218,19 +230,19 @@ if [[ "${want_grub}" -eq 1 ]]
 then
   echo "  i386-pc GRUB will be installed on ${dest}."
   efidir="${src}"/EFI/
-  if [[ -d ${efidir} ]]
+  if [[ -d "${efidir}" ]]
   then
     echo "  UEFI will be copied from ${efidir}."
-    echo "  /boot/, /EFI/ and /live/ on ${part} will be overwritten."
+    echo "  /boot/, /EFI/ and /live/ on ${src} will be mirrored to ${part}."
   else
     echo "  There is no EFI directory in ${src}."
     echo "  The system will only boot in legacy BIOS mode!"
-    echo "  /boot/ and /live/ on ${part} will be overwritten."
+    echo "  /boot/ and /live/ on ${src} will be mirrored to ${part}."
     want_confirm=1
   fi
 else
   echo "  GRUB will not be installed."
-  echo "  /live/ on ${part} will be overwritten."
+  echo "  /live/ on ${src} will be mirrored to ${part}."
 fi
 
 ptype=$(lsblk -ndo PTTYPE "${dest}") || critical "Unable to determine type of partition table!"
@@ -266,7 +278,7 @@ fi
 
 mount "${part}" "${mount}" || critical "Unable to mount ${part} on ${mount}!"
 
-copy "${src}" "${mount}"
+copy "${src}" "${mount}" "${dest}"
 
 if [[ "${want_grub}" -eq 1 ]]
 then
