@@ -42,9 +42,13 @@ The live system comes with `live-usb`, a utility to install it on a drive in a w
 
 `live-usb` will only run from a towel live system. The most common approach is to copy the image to a thumb drive as described above, boot it to RAM, and then use live-usb for the 'real' installation.
 
-See `live-usb -h` for a complete list of options. For example, you can mount a downloaded ISO, and write the system using the mount point as the source (`-s /mnt/`). 
+See `live-usb -h` for a complete list of options. For example, you can mount a downloaded ISO, and write the system using the mount point as the source (`-s /mnt/`).
 
-Run without any  options, `live-usb <destination>` will only copy  the `/live/` directory from  the source to the target. In most other cases (any scenario where GRUB is installed), it will also copy `/boot/` and `/EFI/`. No other directories  will be copied.
+`live-usb` will mirror some directories, depending on the options it is run with, from the source to the destination drive. These directories will be completely overwritten - **all previous contents are going to be removed**.
+
+Run without `-g`, `-f` or `-p`, `live-usb <destination>` will only mirror the `/live/` directory. If any of `-g`, `-f` or `-p` are given, it will also mirror `/boot/` and `/EFI/`. No other directories will be mirrored.
+
+If `live-usb` is interrupted, the destination drive is likely to be unbootable. Re-run it to fix that.
 
 The two most common use cases are:
 #### Install from scratch
@@ -53,7 +57,9 @@ The two most common use cases are:
 **This, too, will completely destroy everything that was on the drive. Make sure to specify the correct device!** `live-usb` will give you a quick summary of what it is about to do, and ask for confirmation.
 
 #### Update an existing system
-`live-usb -g /dev/sdX` will only update the live system by copying the source directory from the running system (under `/run/live/medium`) to the root of the first partition of the target drive, and reinstall GRUB. Everything besides `/live/`, `/boot/` and `/EFI/` on the destination will remain untouched.
+`live-usb -g /dev/sdX` will only update the live system by mirroring `/live`, `/boot/` and `/EFI/` from the running system (under `/run/live/medium`) to the root of the first partition of the target drive, and reinstall GRUB. Everything besides `/live/`, `/boot/` and `/EFI/` on the destination will remain untouched.
+
+Please note that, while you can run `live-usb` without `-g`, it is not recommended: The GRUB menu will not be updated, so if the new source comes with an updated kernel, the menu entries will point to non-existent kernels.
 
 ## Runtime Customization
 ### include/ Directory
