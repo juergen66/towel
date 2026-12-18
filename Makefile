@@ -1,4 +1,4 @@
-.PHONY: default clean distclean local check uefi-cd-test legacy-cd-test uefi-usb-test legacy-usb-test
+.PHONY: default clean distclean local check uefi-cd-test legacy-cd-test uefi-usb-test legacy-usb-test secure-usb-test install-usb-test legacy-installed-test uefi-installed-test
 
 ISO := live-image-amd64.hybrid.iso
 MEM := 4G
@@ -29,36 +29,57 @@ clean:
 	lb clean
 	rm -rf tmp/*
 
+cleanvars:
+	rm -rf tmp/*
+
 distclean:
 	lb clean --purge
+	rm -rf tmp/*
 
 check:
 	shellcheck auto/* config/hooks/live/* config/includes.chroot/usr/local/bin/*
 
-uefi-cd-test:
-	qemu-system-x86_64 -enable-kvm -m $(MEM) -cdrom $(ISO) -bios /usr/share/qemu/OVMF.fd
+# A variety of tests:
+QEMU_COMMON := -enable-kvm -m $(MEM) -machine q35
+QEMU_SECURE := -enable-kvm -m $(MEM) -machine q35,smm=on
+VARS_UEFI := tmp/vm_vars.fd
+VARS_UEFI_SECURE := tmp/vm_vars.ms.fd
+FW_UEFI := -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=$(VARS_UEFI)
+FW_UEFI_SECURE := -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.ms.fd -drive if=pflash,format=raw,file=$(VARS_UEFI_SECURE)
+TARGET_STICK := tmp/target-usb.img
+
+$(TARGET_STICK):
+	mkdir -p tmp/
+	qemu-img create -f raw $(TARGET_STICK) 4G
+
+$(VARS_UEFI):
+	mkdir -p tmp/
+	cp /usr/share/OVMF/OVMF_VARS_4M.fd $(VARS_UEFI)
+
+$(VARS_UEFI_SECURE):
+	mkdir -p tmp/
+	cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd $(VARS_UEFI_SECURE)
 
 legacy-cd-test:
-	qemu-system-x86_64 -enable-kvm -m $(MEM) -cdrom $(ISO) -bios /usr/share/seabios/bios-256k.bin
+	qemu-system-x86_64 $(QEMU_COMMON) -cdrom $(ISO)
 
-uefi-usb-test:
-	qemu-system-x86_64 -enable-kvm -m $(MEM) -drive readonly=on,if=none,id=usbstick,format=raw,file=$(ISO) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on -bios /usr/share/qemu/OVMF.fd
+uefi-cd-test: $(VARS_UEFI)
+	qemu-system-x86_64 $(QEMU_COMMON) $(FW_UEFI) -cdrom $(ISO)
 
 legacy-usb-test:
-	qemu-system-x86_64 -enable-kvm -m $(MEM) -drive readonly=on,if=none,id=usbstick,format=raw,file=$(ISO) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on -bios /usr/share/seabios/bios-256k.bin
+	qemu-system-x86_64 $(QEMU_COMMON) -drive readonly=on,if=none,id=usbstick,format=raw,file=$(ISO) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on
 
-secure-usb-test:
-	mkdir -p tmp/
-	cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd tmp/vm_vars.fd
-	qemu-system-x86_64 -enable-kvm -machine q35,smm=on -global driver=cfi.pflash01,property=secure,value=on -m $(MEM) -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.ms.fd -drive if=pflash,format=raw,file=tmp/vm_vars.fd -device qemu-xhci,id=xhci -drive if=none,id=usbstick,format=raw,readonly=on,file=$(ISO) -device usb-storage,bus=xhci.0,drive=usbstick,removable=on,bootindex=1
+uefi-usb-test: $(VARS_UEFI)
+	qemu-system-x86_64 $(QEMU_COMMON) $(FW_UEFI) -drive readonly=on,if=none,id=usbstick,format=raw,file=$(ISO) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on
 
-install-usb-test:
-	mkdir -p tmp/
-	qemu-img create -f raw tmp/target-usb.img 4G
-	cp /usr/share/OVMF/OVMF_VARS_4M.fd tmp/vm_vars.fd
-	qemu-system-x86_64 -enable-kvm -machine q35 -m $(MEM) -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=tmp/vm_vars.fd -device qemu-xhci,id=xhci -drive if=none,id=liveiso,format=raw,readonly=on,file=$(ISO) -device usb-storage,bus=xhci.0,drive=liveiso,removable=on,bootindex=1 -drive if=none,id=targetusb,format=raw,file=tmp/target-usb.img -device usb-storage,bus=xhci.0,drive=targetusb,removable=on,bootindex=2
+secure-usb-test: $(VARS_UEFI_SECURE)
+	qemu-system-x86_64 $(QEMU_SECURE) -global driver=cfi.pflash01,property=secure,value=on $(FW_UEFI_SECURE) -device qemu-xhci,id=xhci -drive if=none,id=usbstick,format=raw,readonly=on,file=$(ISO) -device usb-storage,bus=xhci.0,drive=usbstick,removable=on
 
-run-installed-test:
-	mkdir -p tmp/
-	cp /usr/share/OVMF/OVMF_VARS_4M.fd tmp/vm_vars.fd
-	qemu-system-x86_64 -enable-kvm -machine q35 -m $(MEM) -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=tmp/vm_vars.fd -device qemu-xhci,id=xhci -drive if=none,id=targetusb,format=raw,file=tmp/target-usb.img -device usb-storage,bus=xhci.0,drive=targetusb,removable=on,bootindex=1
+install-usb-test: $(TARGET_STICK) $(VARS_UEFI)
+	qemu-system-x86_64 $(QEMU_COMMON) $(FW_UEFI) -device qemu-xhci,id=xhci -drive if=none,id=liveiso,format=raw,readonly=on,file=$(ISO) -device usb-storage,bus=xhci.0,drive=liveiso,removable=on,bootindex=1 -drive if=none,id=targetusb,format=raw,file=$(TARGET_STICK) -device usb-storage,bus=xhci.0,drive=targetusb,removable=on,bootindex=2
+
+legacy-installed-test: $(TARGET_STICK)
+	qemu-system-x86_64 $(QEMU_COMMON) -drive readonly=on,if=none,id=usbstick,format=raw,file=$(TARGET_STICK) -device qemu-xhci,id=xhci -device usb-storage,bus=xhci.0,drive=usbstick,removable=on
+
+uefi-installed-test: $(TARGET_STICK) $(VARS_UEFI)
+	qemu-system-x86_64 $(QEMU_COMMON) $(FW_UEFI) -device qemu-xhci,id=xhci -drive if=none,id=targetusb,format=raw,file=$(TARGET_STICK) -device usb-storage,bus=xhci.0,drive=targetusb,removable=on
