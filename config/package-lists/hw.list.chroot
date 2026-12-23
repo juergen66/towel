@@ -11,7 +11,7 @@ x86info
 # Hard Drive
 blktool
 hdparm
-scsitools
+sg3-utils
 sdparm
 
 # NIC
