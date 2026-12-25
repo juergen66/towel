@@ -1,3 +1,3 @@
 startup_message off
-# from http://munkymorgy.blogspot.com/2008/12/screen-hardstatus_16.html:
-hardstatus alwayslastline '%{= kW}%-Lw%{= KW}%50>%n%f* %t%{= kW}%+Lw%< %{= kG}%-=%D %d %M %Y %c:%s%{-}'
+hardstatus alwayslastline
+hardstatus string '%{r} %-w[%n %t]%+w %= %Y-%m-%d %c'
