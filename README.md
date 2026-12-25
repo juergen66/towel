@@ -8,10 +8,10 @@ The only thing absolutely required is live-build, but to follow the recommended 
 * make
 * git
 * shellcheck
-* qemu-system-x86, ovmf and seabios (for testing)
+* qemu-system-x86, qemu-utils, ovmf and seabios (for testing)
 * KVM access (also for testing)
 
-If your computer does not support KVM, edit the `-enable-kvm` switch out of the `qemu` command lines in `Makefile`.
+If your computer does not support KVM, remove the `-enable-kvm` switch from the QEMU_COMMON and QEMU_SECURE variables in `Makefile`.
 
 ## Recommended steps to create an ISO
 ```
@@ -46,9 +46,9 @@ See `live-usb -h` for a complete list of options. For example, you can mount a d
 
 `live-usb` will mirror some directories, depending on the options it is run with, from the source to the destination drive. These directories will be completely overwritten - **all previous contents are going to be removed**.
 
-Run without `-g`, `-f` or `-p`, `live-usb <destination>` will only mirror the `/live/` directory. If any of `-g`, `-f` or `-p` are given, it will also mirror `/boot/` and `/EFI/`. No other directories will be mirrored.
+Run without `-g`, `-f` or `-p`, `live-usb <destination>` will only mirror the `/live/` directory. If any of `-g`, `-f` or `-p` are given, it will also mirror `/boot/` and `/EFI/` (if present). No other directories will be mirrored.
 
-If `live-usb` is interrupted, the destination drive is likely to be unbootable. Re-run it to fix that.
+If `live-usb` is interrupted, the destination drive is likely to be unbootable. Re-run it with  the same options to fix that.
 
 The two most common use cases are:
 #### Install from scratch
@@ -57,7 +57,7 @@ The two most common use cases are:
 **This, too, will completely destroy everything that was on the drive. Make sure to specify the correct device!** `live-usb` will give you a quick summary of what it is about to do, and ask for confirmation.
 
 #### Update an existing system
-`live-usb -g /dev/sdX` will only update the live system by mirroring `/live`, `/boot/` and `/EFI/` from the running system (under `/run/live/medium`) to the root of the first partition of the target drive, and reinstall GRUB. Everything besides `/live/`, `/boot/` and `/EFI/` on the destination will remain untouched.
+`live-usb -g /dev/sdX` will only update the live system by mirroring `/live/`, `/boot/` and `/EFI/` from the running system (under `/run/live/medium`) to the root of the first partition of the target drive, and reinstall GRUB. Everything besides `/live/`, `/boot/` and `/EFI/` on the destination will remain untouched.
 
 Please note that, while you can run `live-usb` without `-g`, it is not recommended: The GRUB menu will not be updated, so if the new source comes with an updated kernel, the menu entries will point to non-existent kernels.
 
