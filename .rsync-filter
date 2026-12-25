@@ -2,3 +2,4 @@
 # a simple rsync based backup system.
 - /cache/
 - /chroot/
+- /tmp/
