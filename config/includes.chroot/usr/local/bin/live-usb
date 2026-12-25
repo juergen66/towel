@@ -14,27 +14,40 @@ src="/run/live/medium"
 dpart=""
 drive=""
 
+# partition table type on the destination drive
+pttype=""
+
 critical() {
   echo "CRITICAL: $*" >&2
   exit 1
 }
 
 # $1: action that caused the error
-# $2: command to rerun
 unbootable() {
+  local cmdline
+  cmdline="live-usb -s ${src}"
+  [[ "${want_debug}" -eq 1 ]] && cmdline="${cmdline} -d"
+  [[ "${want_grub}" -eq 1 ]] && cmdline="${cmdline} -g"
+  [[ "${want_format}" -eq 1 ]] && cmdline="${cmdline} -f"
+  [[ "${want_partition}" -eq 1 ]] && cmdline="${cmdline} -p"
+  cmdline="${cmdline} ${drive}"
   echo "
 **
+** CRITICAL
+**
 Failure $1!
-This probably means that ${drive} is currently unbootable.
-Please try re-running $2 before attempting to boot from this drive!
+This means that ${drive} is probably unbootable.
+Please try re-running
+    ${cmdline}
+before attempting to boot from this drive!
 " >&2
   exit 1
 }
 
 # From https://stackoverflow.com/questions/3231804/in-bash-how-to-add-are-you-sure-y-n-to-any-command-or-alias
 sure() {
-  read -r -p "Are you sure? [y/N] " response
-  [[ "${response}" =~ ^([yY][eE][sS]|[yY])$ ]]
+  read -r -n 1 -p "Are you sure? [y/N] " response
+  [[ "${response^^}" == "Y" ]]
 }
 
 usage() {
@@ -71,16 +84,14 @@ sanity() {
 
   [[ -b "${drive}" ]] || critical "Destination ${drive} is not a block device!"
 
-  local type
-  type=$(lsblk -ndo TYPE "${drive}") || critical "Unable to get ${drive} details!"
-  if [[ "${type}" != disk && "${type}" != loop ]]
+  local dtype
+  dtype=$(lsblk -ndo TYPE "${drive}") || critical "Unable to get ${drive} details!"
+  if [[ "${dtype}" != disk && "${dtype}" != loop ]]
   then
     critical "${drive} is not a disk or loop device!"
   fi
 
-  local ptype
-  ptype=$(lsblk -ndo PTTYPE "${drive}") || critical "Unable to determine type of partition table!"
-  if [[ "${want_partition}" -eq 0 && -z "${ptype}" ]]
+  if [[ "${want_partition}" -eq 0 && -z "${pttype}" ]]
   then
     critical "No partition table detected. Please re-run with -p!"
   fi
@@ -99,20 +110,19 @@ sanity() {
 #   drive: The drive to install the system on
 partition() {
   echo "Wiping ${drive}..."
-  wipefs -a "${drive}" || critical "Unable to wipe ${drive}!"
+  wipefs -a "${drive}" || unbootable "wiping ${drive}!"
   echo "Partitioning ${drive}..."
-  parted -s "${drive}" mktable msdos || critical "Failed to make a partition table on ${drive}!"
-  parted -s "${drive}" mkpart primary fat32 0% 100% || critical "Failed to create a FAT32 partition on ${drive}!"
-  parted -s "${drive}" set 1 boot on || critical "Failed to make ${drive} partition 1 bootable!"
-  sync || critical "Unable to sync ${drive}!"
+  parted -s "${drive}" mktable msdos || unbootable "making a partition table on ${drive}!"
+  parted -s "${drive}" mkpart primary fat32 0% 100% || unbootable "creating a FAT32 partition on ${drive}!"
+  parted -s "${drive}" set 1 boot on || unbootable "making ${drive} partition 1 bootable!"
 }
 
 # Global:
 #   dpart: partition to work on
 format() {
   echo "Formatting ${dpart}..."
-  mkfs.vfat -F 32 -n LIVE "${dpart}" || critical "Failed formatting ${dpart}!"
-  sync || critical "Unable to sync ${dpart}!"
+  mkfs.vfat -F 32 -n LIVE "${dpart}" || unbootable "formatting ${dpart}!"
+  sync || unbootable "syncing ${dpart}!"
 }
 
 # Global:
@@ -123,13 +133,13 @@ copy() {
   local rsync_opts=(--recursive --times --modify-window=1 --info=progress2 --delete)
   if [[ "${want_grub}" -eq 1 ]]
   then
-    rsync "${rsync_opts[@]}" "${src}"/boot/ "${mount}"/boot/ || unbootable "copying boot" "${drive}" "live-usb -g -s ${src} ${drive}"
+    rsync "${rsync_opts[@]}" "${src}"/boot/ "${mount}"/boot/ || unbootable "copying boot"
     if [[ -d "${src}"/EFI/ ]]
     then
-      rsync "${rsync_opts[@]}" "${src}"/EFI/ "${mount}"/EFI/ || unbootable "copying UEFI" "${drive}" "live-usb -g -s ${src} ${drive}"
+      rsync "${rsync_opts[@]}" "${src}"/EFI/ "${mount}"/EFI/ || unbootable "copying UEFI"
     fi
   fi
-  rsync --inplace "${rsync_opts[@]}" "${src}/live/" "${mount}/live/" || unbootable "copying /live/" "${drive}" "live-usb -g -s ${src} ${drive}"
+  rsync --inplace "${rsync_opts[@]}" "${src}/live/" "${mount}/live/" || unbootable "copying /live/"
 }
 
 # Global:
@@ -140,7 +150,7 @@ grub() {
   # Everything we need for that comes from the EFI directory, which is copied
   # from the source hierarchy without needing an installation.
   echo "Installing GRUB on ${drive}..."
-  grub-install --target=i386-pc --boot-directory="${mount}/boot" "${drive}" || unbootable "installing GRUB" "${drive}" "live-usb -g -s ${src} ${drive}"
+  grub-install --target=i386-pc --boot-directory="${mount}/boot" "${drive}" || unbootable "installing GRUB"
 }
 
 cleanup() {
@@ -184,9 +194,7 @@ shift $(( OPTIND - 1 ))
 
 if [[ -z "${1:-}" ]]
 then
-  >&2 echo "No destination specified!"
-  >&2 usage
-  exit 1
+  critical "No destination specified!"
 fi
 drive=$(realpath -e "$1") || critical "Invalid destination path!"
 
@@ -196,6 +204,8 @@ if [[ "$#" -gt 0 ]]
 then
   critical "Extraneous parameter(s): '${*}'!"
 fi
+
+pttype=$(lsblk -ndo PTTYPE "${drive}") || critical "Unable to determine type of partition table!"
 
 if [[ "${drive}" == *[0-9] ]]
 then
@@ -252,20 +262,22 @@ else
   echo "  /live/ on ${src} will be mirrored to ${dpart}."
 fi
 
-ptype=$(lsblk -ndo PTTYPE "${drive}") || critical "Unable to determine type of partition table!"
-if [[ "${want_partition}" -eq 0 && "${want_grub}" -eq 1 && "${ptype}" != "dos" ]]
+if [[ "${want_partition}" -eq 0 && "${want_grub}" -eq 1 && "${pttype}" != "dos" ]]
 then
   echo "**"
   echo "** WARNING **"
   echo "**"
-  echo "The partition type on ${drive} is ${ptype}."
+  echo "The partition type on ${drive} is ${pttype}."
   echo "This is likely to lead to issues booting in legacy mode."
   echo "It is recommended to run with the -p option to create a DOS MBR."
   echo "If you choose to continue, watch the output of grub-install closely!"
   want_confirm=1
 fi
 
-[[ "${want_confirm}" -eq 0 ]] || sure || exit 1
+[[ "${want_confirm}" -eq 0 ]] || sure || { 
+  echo "Aborted."
+  exit 1
+}
 
 mount=$(mktemp -d /tmp/live-usb.XXXXX) || critical "Unable to create temp dir!"
 
@@ -279,11 +291,11 @@ fi
 if [[ "${want_format}" -eq 1 ]]
 then
   echo "Waiting for ${dpart}..."
-  udevadm wait --settle --timeout=15 "${dpart}" || critical "${dpart} is not ready!"
+  udevadm wait --settle --timeout=15 "${dpart}" || critical "Timeout waiting for ${dpart}. Please try rerunning 'live-usb -f -s ${src} ${drive}'!"
   format "${dpart}"
 fi
 
-mount "${dpart}" "${mount}" || critical "Unable to mount ${dpart} on ${mount}!"
+mount "${dpart}" "${mount}" || critical "Failure mounting ${dpart} on ${mount}. Please examine the contents of ${dpart}!"
 
 copy "${src}" "${mount}"
 
@@ -292,7 +304,7 @@ then
   grub "${drive}" "${mount}"
 fi
 
-umount "${mount}" || critical "Unable to unmount ${mount}!"
+umount "${mount}" || critical "Unable to unmount ${mount}! ${drive} may not have been written completely. Please try running 'umount ${dpart}' by hand!"
 echo "Done."
 
 # vim:filetype=sh
